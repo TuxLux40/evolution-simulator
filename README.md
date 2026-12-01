@@ -63,6 +63,7 @@ cd webapp
 npm install
 npm run dev      # dev server with hot reload
 npm run build    # type-check and build a static dist/
+npm test         # determinism and CPU vs GPU-logic checks (no WebGPU required)
 ```
 
 See [`webapp/README.md`](webapp/README.md) for features and the deliberate differences from the C++ version.
