@@ -18,6 +18,18 @@ import {
 import { executeActions } from './actions';
 import { passedSurvivalCriterion, passedAltruismSacrifice, applyPerStepChallenge } from './challenges';
 import { Challenge, type SimParams } from './params';
+
+/**
+ * Kill rolls use their own stream so swapping in the drand reseed doesn't
+ * shift movement and mutation. In deterministic mode the stream is a pure
+ * function of rngSeed — it must not call Math.random. killUsesTrueRng may
+ * replace it later with a beacon seed; that option is the explicit
+ * exception to reproducibility.
+ */
+function killStreamSeed(params: SimParams): number {
+  if (params.deterministic) return (Math.imul(params.rngSeed >>> 0, 0x9e3779b1) + 0x85ebca6b) >>> 0;
+  return makeSeed();
+}
 import type { Indiv } from './individual';
 import type { SimWorld } from './world';
 import type { FeedForwardBackend } from './backend';
@@ -89,6 +101,10 @@ export class SimulationEngine {
   private lastSurvivorCount = 0;
   private backend: FeedForwardBackend;
   private world: SimWorld;
+  /** Steps, resets, and backend swaps run one at a time. The render loop and the Step button both call stepOnce. */
+  private chain: Promise<void> = Promise.resolve();
+  /** Resolves once the current population's backend buffers are ready. stepOnce waits on this. */
+  private prepared: Promise<void> = Promise.resolve();
 
   private nextUid = 1;
   private uidToIndex = new Map<number, number>();
@@ -101,7 +117,7 @@ export class SimulationEngine {
     this.signals = new Signals(params.sizeX, params.sizeY);
     this.individuals = new Array(params.population + 1);
     this.rng = new Rng(params.deterministic ? params.rngSeed : makeSeed());
-    this.killRng = new Rng(makeSeed());
+    this.killRng = new Rng(killStreamSeed(params));
     this.backend = backend;
     this.world = {
       grid: this.grid,
@@ -115,6 +131,26 @@ export class SimulationEngine {
       moveQueue: [],
     };
     this.initializeGeneration0();
+    this.chain = this.beginPrepare().then(
+      () => undefined,
+      () => undefined,
+    );
+  }
+
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.chain.then(task, task);
+    this.chain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  /** Rebuilds backend buffers for the population already in place. The next step waits for this. */
+  private beginPrepare(): Promise<void> {
+    const pending = Promise.resolve(this.backend.prepareGeneration(this.world)).then(() => undefined);
+    this.prepared = pending;
+    return pending;
   }
 
   /** Reseeds the kill-decision RNG stream from a real drand beacon fetch. Fire-and-forget; falls back silently to its current seed if the fetch fails. */
@@ -129,13 +165,16 @@ export class SimulationEngine {
   }
 
   async setBackend(backend: FeedForwardBackend): Promise<void> {
-    // Fully prepare the new backend before swapping it in -- the render loop
-    // keeps calling stepOnce() concurrently, and swapping first would let it
-    // hit the new backend before its buffers/device are ready.
-    await backend.prepareGeneration(this.world);
-    const old = this.backend;
-    this.backend = backend;
-    old.dispose();
+    // Wait out any in-flight step, then finish preparing the new backend
+    // before swapping it in. Swapping first would let the next step hit the
+    // new backend before its buffers are ready.
+    return this.enqueue(async () => {
+      await backend.prepareGeneration(this.world);
+      const old = this.backend;
+      this.backend = backend;
+      old.dispose();
+      this.prepared = Promise.resolve();
+    });
   }
 
   private spawnIndividual(index: number, loc: Coord, genome: Genome, parentUids: [number, number] | null): Indiv {
@@ -189,7 +228,9 @@ export class SimulationEngine {
       this.individuals[index] = this.spawnIndividual(index, loc, genome, null);
     }
     this.simStep = 0;
-    void this.backend.prepareGeneration(this.world);
+    // True-random kills are an explicit break from the seeded stream. The
+    // reseed is async; until it lands, rolls use killStreamSeed (deterministic
+    // when that mode is on).
     if (this.params.killEnable && this.params.killUsesTrueRng) void this.reseedKillRngFromDrand();
   }
 
@@ -209,28 +250,31 @@ export class SimulationEngine {
   }
 
   /** Restarts the whole run with fresh random genomes, keeping current params. */
-  reset(params?: Partial<SimParams>): void {
-    if (params) this.params = { ...this.params, ...params };
-    this.grid = new Grid(this.params.sizeX, this.params.sizeY);
-    this.signals = new Signals(this.params.sizeX, this.params.sizeY);
-    this.individuals = new Array(this.params.population + 1);
-    this.rng = new Rng(this.params.deterministic ? this.params.rngSeed : makeSeed());
-    this.killRng = new Rng(makeSeed());
-    this.survivorHistory = [];
-    this.lastSurvivorCount = 0;
-    this.world.grid = this.grid;
-    this.world.signals = this.signals;
-    this.world.individuals = this.individuals;
-    this.world.params = this.params;
-    this.world.rng = this.rng;
-    this.world.killRng = this.killRng;
-    this.world.deathQueue = [];
-    this.world.moveQueue = [];
-    this.nextUid = 1;
-    this.uidToIndex.clear();
-    this.lineageLog.clear();
-    this.lineageOrder = [];
-    this.initializeGeneration0();
+  reset(params?: Partial<SimParams>): Promise<void> {
+    return this.enqueue(async () => {
+      if (params) this.params = { ...this.params, ...params };
+      this.grid = new Grid(this.params.sizeX, this.params.sizeY);
+      this.signals = new Signals(this.params.sizeX, this.params.sizeY);
+      this.individuals = new Array(this.params.population + 1);
+      this.rng = new Rng(this.params.deterministic ? this.params.rngSeed : makeSeed());
+      this.killRng = new Rng(killStreamSeed(this.params));
+      this.survivorHistory = [];
+      this.lastSurvivorCount = 0;
+      this.world.grid = this.grid;
+      this.world.signals = this.signals;
+      this.world.individuals = this.individuals;
+      this.world.params = this.params;
+      this.world.rng = this.rng;
+      this.world.killRng = this.killRng;
+      this.world.deathQueue = [];
+      this.world.moveQueue = [];
+      this.nextUid = 1;
+      this.uidToIndex.clear();
+      this.lineageLog.clear();
+      this.lineageOrder = [];
+      this.initializeGeneration0();
+      await this.beginPrepare();
+    });
   }
 
   /** Applies params that don't require a full reset (most behavioral knobs). */
@@ -278,7 +322,6 @@ export class SimulationEngine {
     } else {
       this.initializeGeneration0();
     }
-    void this.backend.prepareGeneration(this.world);
   }
 
   /** True once the configured generation limit (if any) has been reached. */
@@ -287,6 +330,11 @@ export class SimulationEngine {
   }
 
   async stepOnce(): Promise<void> {
+    return this.enqueue(() => this.stepBody());
+  }
+
+  private async stepBody(): Promise<void> {
+    await this.prepared;
     if (this.isFinished()) return;
     const { params, individuals } = this.world;
     this.world.simStep = this.simStep;
@@ -336,6 +384,7 @@ export class SimulationEngine {
     this.simStep++;
     if (this.simStep >= params.stepsPerGeneration) {
       this.endGeneration();
+      await this.beginPrepare();
     }
   }
 
@@ -407,13 +456,12 @@ export class SimulationEngine {
 
   /**
    * Pins or unpins one of a live creature's neurons, optionally forcing its
-   * output value. A pinned neuron is skipped by feedForward's normal
-   * tanh(accumulator) update, so it holds whatever value it's set to for the
-   * rest of that creature's life -- the same mechanism the sim already uses
-   * for naturally "undriven" neurons (bias nodes), just applied on demand.
-   * CPU-backend only: the GPU compute shader has no notion of pinned
-   * neurons, so overrides silently have no additional effect there (see
-   * ControlPanel/CreatureInspector, which gray the controls out on GPU).
+   * output value. A pinned neuron is skipped by the normal tanh(accumulator)
+   * update, so it holds whatever value it's set to for the rest of that
+   * creature's life -- the same mechanism the sim already uses for naturally
+   * "undriven" neurons (bias nodes), just applied on demand. The GPU path
+   * honors this by uploading the forced output and leaving that neuron's
+   * driven bit clear. The inspector still only offers the editor on CPU.
    */
   setNeuronOverride(uid: number, neuronIndex: number, pinned: boolean, value?: number): void {
     const index = this.uidToIndex.get(uid);

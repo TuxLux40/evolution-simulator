@@ -13,6 +13,7 @@ development. The whole simulation runs client-side in TypeScript.
 npm install
 npm run dev      # dev server with hot reload
 npm run build    # type-checks and produces a static dist/ you can host anywhere
+npm test         # determinism and CPU vs GPU-logic checks
 ```
 
 ## What it does
@@ -34,9 +35,10 @@ npm run build    # type-checks and produces a static dist/ you can host anywhere
   neural net (sensors → neurons → actions, edges colored/weighted by
   connection sign and strength) — click a neuron to pin it at a fixed value
   (it stops reacting to its inputs for the rest of that creature's life),
-  and export the diagram as its own SVG file. Neuron pinning is CPU-backend
-  only (the GPU compute shader has no notion of a pinned neuron; the
-  controls gray themselves out on GPU).
+  and export the diagram as its own SVG file. The diagram shows live neuron
+  outputs on both backends. Pinning from the inspector is offered on the CPU
+  backend; a pin set there keeps holding if you switch to the GPU (the
+  controls stay grayed out on GPU).
 - **Terrain**: patches of cold (slow) or hot (fast) ground layered
   independently of barriers — a gradient, bands, patches, or random spots —
   which creatures can also sense directly. A stand-in for snow/mud/elevation
@@ -71,14 +73,36 @@ npm run build    # type-checks and produces a static dist/ you can host anywhere
     fastest for small-to-medium populations.
   - **GPU** — batches the *entire population's* neural-net evaluation into
     one WebGPU compute-shader dispatch per simulation step. Sensor readings
-    (which need to inspect the grid/neighbors) still happen on the CPU each
-    step; what moves to the GPU is the actual weighted-sum/tanh evaluation
-    through each creature's private connection graph — the part that's
-    embarrassingly parallel across thousands of individuals. This pays off
-    at large populations; for small ones the CPU backend is usually faster
-    since there's no dispatch/readback latency. Falls back to CPU
+    still happen on the CPU, but only for sensors that creature actually
+    has wired up. The random sensor is drawn once per wire, same as on the
+    CPU. What moves to the GPU is the weighted-sum/tanh pass. Neuron outputs
+    are copied back after each step, so the brain diagram stays live and
+    switching to the CPU mid-generation continues from those values. This
+    pays off at large populations; for small ones the CPU backend is usually
+    faster since there's no dispatch/readback latency. Falls back to CPU
     automatically (with the option grayed out) if the browser doesn't
-    support WebGPU.
+    support WebGPU. A new generation's GPU buffers are ready before the next
+    step runs.
+
+## Tests
+
+`npm test` runs Vitest in Node. It checks that a fixed seed replays the same
+run, and that the CPU neural net matches the GPU's rules on that seed. The
+GPU rules are executed in plain JS (`src/sim/gpuLogic.ts`). GitHub Actions
+runs lint, `npm run build`, and these tests on every push and pull request.
+
+Limits, on purpose:
+
+- The workflow does not compile or run the WGSL compute shader. Hosted
+  runners have no WebGPU device. The shader is a port of `evaluateNetLikeShader`
+  and can drift from it if only one side is edited.
+- On a real GPU, `tanh` is 32-bit, so action levels can differ from the CPU
+  by a tiny rounding error. That can, rarely, change a coin-flip later in
+  the step. The tests compare the shared rules with JavaScript's `Math.tanh`.
+- "Deterministic" mode derives every sim random stream from the seed,
+  including kill rolls. The separate "true random kills" option still
+  reseeds kills from the drand beacon and is not reproducible. That is the
+  switch's job.
 
 ## Architecture
 
