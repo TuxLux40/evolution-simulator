@@ -26,8 +26,11 @@ The original results are summarized in the video
 [**"I programmed some creatures. They evolved."**](https://www.youtube.com/watch?v=N3tRFayqVtk)
 
 > [!NOTE]
-> Upstream is in maintenance-only mode. Bug fixes that keep the program compiling and running are
-> welcome. For a nicer GUI, see [ilyabrilev/biosim4](https://github.com/ilyabrilev/biosim4).
+> Upstream biosim4 is in maintenance-only mode. The friendlier interface is the browser
+> app in this repo, [`webapp/`](webapp/) — tune the world and watch the creatures without
+> compiling C++.
+
+How to work on the web app or the C++ program: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🚀 Quick start
 
