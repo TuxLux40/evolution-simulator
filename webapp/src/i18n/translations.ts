@@ -122,7 +122,8 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'inspector.exportSvg': 'export SVG',
     'inspector.neuronEditHintCpu':
       "Click a neuron to pin it at a fixed value -- it'll stop reacting to its inputs for the rest of this creature's life.",
-    'inspector.neuronEditHintGpu': 'Neuron editing requires the CPU backend (the GPU compute shader has no notion of a pinned neuron).',
+    'inspector.neuronEditHintGpu':
+      'The diagram shows each neuron\'s live output. Pinning from this panel needs the CPU backend; a pin set there still holds after switching to GPU.',
     'inspector.neuronLabel': 'Neuron #{n}',
     'inspector.pinned': 'Pinned',
     'inspector.driven': 'Driven',
@@ -364,7 +365,8 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'inspector.exportSvg': 'SVG exportieren',
     'inspector.neuronEditHintCpu':
       'Klicke auf ein Neuron, um es auf einen festen Wert zu fixieren — es reagiert dann für den Rest des Lebens dieser Kreatur nicht mehr auf seine Eingaben.',
-    'inspector.neuronEditHintGpu': 'Die Neuronenbearbeitung erfordert das CPU-Backend (der GPU-Compute-Shader kennt kein fixiertes Neuron).',
+    'inspector.neuronEditHintGpu':
+      'Das Diagramm zeigt den aktuellen Wert jedes Neurons. Fixieren in diesem Fenster geht nur über die CPU; ein dort gesetztes Fixieren gilt auch nach dem Wechsel auf die GPU weiter.',
     'inspector.neuronLabel': 'Neuron #{n}',
     'inspector.pinned': 'Fixiert',
     'inspector.driven': 'Angetrieben',
