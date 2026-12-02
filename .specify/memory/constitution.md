@@ -2,7 +2,7 @@
 
 ## Kurz auf Deutsch
 
-Dies ist vor allem eine Lern-App: man soll verstehen, wie Evolution, natürliche Selektion und Neuroevolution funktionieren. Die Browser-App ist das Produkt. Jede Änderung muss beim Verstehen helfen. Zielgruppe sind alle, ohne Altersgrenze, in einfacher Sprache und ohne Vorkenntnisse, mit Tiefe für alle, die mehr wollen. Kein Unterricht, keine Lehrer-Werkzeuge. Das Programm muss klar sagen, was echtes Biologie-Wissen ist und was nur das vereinfachte Modell tut. Englisch darf zuerst erscheinen; Deutsch wird nachgezogen, bevor das nächste Feature kommt. Prozessor und Grafikkarte rechnen nach denselben Regeln, mit Tests. Es gibt keinen Server, kein Konto und keine Alterssperre. Es muss auf einem normalen Laptop benutzbar bleiben. Eine öffentliche Seite kommt erst, wenn die erste geführte Übung fertig ist. Das C++-Programm bleibt die Referenz und wird nicht zum zweiten Produkt ausgebaut.
+Dies ist vor allem eine Lern-App: man soll verstehen, wie Evolution, natürliche Selektion und Neuroevolution funktionieren. Die Browser-App ist das Produkt, ein offener Sandkasten, kein Kurs und keine öffentliche Website. Jeder startet sie selbst. Jede Änderung muss beim Verstehen helfen. Zielgruppe sind alle, ohne Altersgrenze, in einfacher Sprache und ohne Vorkenntnisse, mit Tiefe für alle, die mehr wollen. Kein Unterricht, keine Lehrer-Werkzeuge. Texte zur Biologie stützen sich auf nachprüfbare Quellen und sprechen bekannte Irrtümer an. Das Programm muss klar sagen, was echtes Biologie-Wissen ist und was nur das vereinfachte Modell tut. Englisch darf zuerst erscheinen; Deutsch wird nachgezogen, bevor das nächste Feature kommt. Prozessor und Grafikkarte rechnen nach denselben Regeln, mit Tests. Es gibt keinen Server, kein Konto und keine Alterssperre. Es muss auf einem normalen Laptop benutzbar bleiben. Das C++-Programm bleibt die Referenz und wird nicht zum zweiten Produkt ausgebaut.
 
 ## Core Principles
 
@@ -12,7 +12,7 @@ The product is an interactive way to learn how evolution, natural selection, and
 
 ### II. Accuracy: model versus real biology
 
-The simulation is a small, deliberate model, not a nature documentary and not a research instrument. Explanations name the real idea, then say how this program simplifies it. A rule that exists so the program stays playable (a challenge score, a fixed sensor list, a restart after total extinction) is labeled as a model choice. The app must not leave a learner thinking the model and the living world are the same thing.
+The simulation is a small, deliberate model, not a nature documentary and not a research instrument. Explanations name the real idea, then say how this program simplifies it. A rule that exists so the program stays playable (a challenge score, a fixed sensor list, a restart after total extinction) is labeled as a model choice. The app must not leave a learner thinking the model and the living world are the same thing. Educational text rests on sources a reader can check, and it names known misconceptions instead of leaving them unspoken. The source list for that writing lives with the learning-app spec.
 
 ### III. Clear for anyone, with depth for those who want it
 
@@ -38,9 +38,9 @@ A default run stays watchable and readable on a typical laptop, including one wi
 
 - The web app is the product learners are invited to use.
 - The C++ program (`biosim4`) is the reference and the upstream lineage. Keep it building. Do not grow it into a second product or a research platform.
-- Do not add accounts, age gates, hosted saves, multiplayer, or a service we operate.
-- Classroom use is not a goal. Teacher dashboards, lesson authoring, and class management are out of scope. Learners teach themselves.
-- Do not chase bit-identical matches with upstream biosim4, extra sensors from papers, or other research-grade machinery unless a lesson needs that exact point and the constitution's other principles still hold.
+- Do not add accounts, age gates, hosted saves, multiplayer, or a service we operate. Do not publish the web app. There is no public site and no GitHub Pages deploy. Everyone runs it themselves.
+- Classroom use is not a goal. Teacher dashboards, lesson authoring, and class management are out of scope. Learners teach themselves in an open sandbox. There is no guided course.
+- Do not chase bit-identical matches with upstream biosim4, extra sensors from papers, or other research-grade machinery unless an explanation needs that exact point and the constitution's other principles still hold.
 
 ## Quality gates
 
@@ -52,6 +52,8 @@ A default run stays watchable and readable on a typical laptop, including one wi
 
 This constitution outranks convenience and local habit. Later specs and plans are checked against it. Changing it is a deliberate edit in a pull request, with the version below updated and a short note of what changed. The web app README and `CONTRIBUTING.md` describe how to run the product. They do not override these principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
 
-Amended 2026-12-02: the audience is everyone, with no age limit; classroom tools are out of scope; English may ship before German, which is caught up before the next feature.
+Amended 2026-12-02 (1.1.0): the audience is everyone, with no age limit; classroom tools are out of scope; English may ship before German, which is caught up before the next feature.
+
+Amended 2026-12-02 (1.2.0): no public hosting; the web app is self-hosted only. Learning stays an open sandbox, not a guided course. Educational text must rest on checkable sources and address known misconceptions.
