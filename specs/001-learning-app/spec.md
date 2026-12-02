@@ -10,7 +10,7 @@
 
 ## Kurz auf Deutsch
 
-Das Produkt ist eine Lern-App im Browser, kein Forschungswerkzeug und kein zweites C++-Programm. Menschen sollen zusehen, Knöpfe drehen und lesen können, warum manche Kreaturen überleben und wie ein kleines Gehirn aus dem Erbgut entsteht. Schon da: laufende Welt, Lern-Tafel mit elf Themen, Erklärungen an den Knöpfen, Kreaturen-Inspektor, Englisch und Deutsch. Noch nicht da, in dieser Reihenfolge: geführte Übungen, Kästen „echte Biologie gegen Modell“, Speicherstand, eine Seite zum Öffnen ohne Installation, übersetzte Beschriftungen im Gehirn-Bild, GIF nur ganz hinten. Das C++-Programm bleibt Referenz. Konten und ein eigener Server sind draußen. Offene Fragen stehen am Ende.
+Das Produkt ist eine Lern-App im Browser, kein Forschungswerkzeug und kein zweites C++-Programm. Alle können sie nutzen, ohne Altersgrenze und ohne Vorkenntnisse; wer mehr will, findet Tiefe. Kein Unterricht und keine Lehrer-Werkzeuge. Menschen sollen zusehen, Knöpfe drehen und lesen können, warum manche Kreaturen überleben und wie ein kleines Gehirn aus dem Erbgut entsteht. Schon da: laufende Welt, Lern-Tafel mit elf Themen, Erklärungen an den Knöpfen, Kreaturen-Inspektor, Englisch und Deutsch. Englisch darf zuerst kommen, Deutsch wird nachgezogen, bevor das nächste Feature erscheint. Noch nicht da: zuerst eine geführte Übung, danach erst die öffentliche Seite, dann Kästen „echte Biologie gegen Modell“, Speicherstand, übersetzte Beschriftungen im Gehirn-Bild, GIF ganz hinten. Das C++-Programm bleibt Referenz. Konten und ein eigener Server sind draußen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,7 +69,7 @@ A learner who does not know which knob to turn can follow a short, ordered scena
 
 **Acceptance Scenarios**:
 
-1. **Given** a new session, **When** the learner starts a guided scenario, **Then** they get a short sequence of actions in the current language and a way to leave the scenario and return to free play.
+1. **Given** a new session, **When** the learner starts a guided scenario, **Then** they get a short sequence of actions and a way to leave the scenario and return to free play. English may appear first; German is in place before the next feature ships.
 2. **Given** a finished scenario, **When** the learner reads the closing text, **Then** it states the idea and at least one way this simulator simplifies real biology.
 
 ---
@@ -78,7 +78,7 @@ A learner who does not know which knob to turn can follow a short, ordered scena
 
 - The browser has no WebGPU. The lesson still runs on the CPU, and the GPU control explains that it is unavailable. The explanation of the brain does not depend on the GPU.
 - A challenge wipes out every creature. The app restarts that generation from new random genomes. The bottleneck topic describes this as the model's extreme case, not as a law of nature.
-- The learner switches language in the middle of a run. Topics and controls follow the new language. A missing translation is a bug, not a silent fallback to a blank string.
+- The learner switches language in the middle of a run. Topics and controls follow the new language. Text that is not translated yet shows the English wording instead of a blank string. German for that feature is filled in before the next feature ships.
 - Deterministic mode is on and true-random kills are off. The same seed produces the same run, so a learner can repeat a demonstration.
 - True-random kills are on. That run is intentionally not repeatable. The control says so.
 - The learner's laptop is ordinary and has no discrete GPU. The default world stays usable. They are not required to switch on the GPU.
@@ -92,15 +92,15 @@ A learner who does not know which knob to turn can follow a short, ordered scena
 - **FR-003**: Controls that correspond to a Learn topic MUST be able to open that topic.
 - **FR-004**: The creature inspector MUST show a living creature's status and a diagram of its neural net (sensors, inner neurons, actions).
 - **FR-005**: Explanations MUST separate the real-world idea from the simulator's simplification. Where that separation is only implied today, later copy adds an explicit "real biology" note. See the backlog.
-- **FR-006**: Learner-facing UI text MUST exist in English and German. [NEEDS CLARIFICATION: if a change would ship late in order to finish both languages, is parity required before release, or may English land first with German immediately after?]
+- **FR-006**: Learner-facing UI text MUST exist in English and German. English MAY ship first. German MUST follow shortly and MUST be caught up before the next feature ships. A missing German string MUST NOT render as a blank.
 - **FR-007**: CPU and GPU neural-net evaluation MUST follow the same rules, guarded by the existing automated parity and determinism tests. A live GPU MAY differ only by the documented 32-bit rounding.
 - **FR-008**: A session MUST run entirely in the browser. The project MUST NOT add accounts, a hosted save, or a server of its own.
 - **FR-009**: The default world MUST stay usable on an ordinary laptop without a discrete GPU. The GPU backend stays optional.
 - **FR-010**: The C++ `biosim4` program MUST remain buildable as the reference. New learning features are NOT required to be duplicated there.
 - **FR-011**: The app MUST NOT present itself as research-grade or as a bit-identical replay of upstream biosim4.
-- **FR-012**: Guided scenarios, once added, MUST be completable in the web app using the existing simulation, Learn panel, and inspector, in the learner's selected language.
-- **FR-013**: The primary audience is [NEEDS CLARIFICATION: who is this for — curious adults, secondary-school students, a university course, or "whoever opens it"? Age floor is unset.]
-- **FR-014**: Classroom use is [NEEDS CLARIFICATION: self-directed only, or also a teacher running a group? If teachers are in scope, do they need to author scenarios, or only assign ones we ship?]
+- **FR-012**: Guided scenarios, once added, MUST be completable in the web app using the existing simulation, Learn panel, and inspector. They are for a person learning alone. English MAY ship first; German MUST be present before the next feature ships (FR-006).
+- **FR-013**: The audience is everyone. There is no age limit and no age gate. Content MUST be understandable for a curious layperson with no biology or computer-science background, in plain language, and MUST still offer depth for people who want it.
+- **FR-014**: The target is self-directed learners only. Teacher dashboards, lesson authoring, and class management MUST NOT be built.
 
 ### Key Entities
 
@@ -138,7 +138,8 @@ A learner who does not know which knob to turn can follow a short, ordered scena
 - **Research-grade work**: matching upstream random numbers bit for bit, adding algorithms so the project can publish results, or growing the sensor and action set to chase a paper.
 - **Accounts, a backend, hosted worlds, multiplayer, or telemetry.**
 - **A code of conduct, CODEOWNERS, or a monorepo restructure.** Not part of this product scope.
-- **More languages than English and German**, until the audience question says otherwise.
+- **Classroom tools**: teacher dashboards, lesson authoring, and class management. A teacher may still open the app like anyone else.
+- **More languages than English and German.**
 
 ## Prioritized feature backlog
 
@@ -146,8 +147,8 @@ Derived from what the app already is and from gaps named in `webapp/README.md` a
 
 | Priority | Item | Why it is here | State |
 | --- | --- | --- | --- |
-| P1 | A public page a learner can open without installing Node | The product is the web app, and the audience does not program. Today the door is `npm run dev`. GitHub Pages is the obvious fit for a static build. | Not built. [NEEDS CLARIFICATION: publish on GitHub Pages now, or wait until at least one guided scenario exists?] |
-| P1 | Guided lessons / scenarios | Free play plus a glossary teaches browsing. A short path ("change this, watch that") teaches the idea. Uses the world, topics, and inspector that already exist. | Not built. Shape depends on FR-013 and FR-014. |
+| P1 | Guided lessons / scenarios | Free play plus a glossary teaches browsing. A short path ("change this, watch that") teaches the idea. Uses the world, topics, and inspector that already exist. Scenarios are ones we ship for a person learning alone, not a tool for a teacher to author or assign to a class. | Not built. The first finished lesson is also the gate for the public site. |
+| P1 | A public page a learner can open without installing Node | The product is the web app, and the audience does not program. Today the door is `npm run dev`. GitHub Pages is the place it will go. | Not built. Deploy only once the first guided lesson is finished. That completion is the gate. Do not publish the site before then. |
 | P2 | "Real biology" boxes | Topics already have an "In this simulator" section. They do not yet have a standing box that says how the living world differs. That is the accuracy principle made visible. | Partial (simulator mapping exists; the contrast box does not). |
 | P2 | Save and load a running world | A learner cannot yet pause a demonstration and resume the same creatures, positions, and brains. Config JSON and a seed are not a full save. Client-only: a file on the learner's machine, not an account. | Not built. Named in the web app README. |
 | P3 | Translated labels inside the brain diagram | The rest of the UI and the Learn panel are English and German. The short sensor and action names inside the diagram SVG are not. | Known gap, called out in the web app README. |
@@ -155,18 +156,20 @@ Derived from what the app already is and from gaps named in `webapp/README.md` a
 
 ## Assumptions
 
-- English and German remain the only interface languages until FR-013 says otherwise.
+- The audience is everyone, with no age limit. People learn on their own. Classroom products are out of scope.
+- English and German are the only interface languages. English may ship first; German is caught up before the next feature.
+- The public site is GitHub Pages, and it waits until the first guided lesson is finished.
 - Learners have a current desktop browser. A phone layout is not required for this scope.
 - The existing eleven topics, inspector, and CPU/GPU split are the baseline to keep, not features to redesign.
 - "Ordinary laptop" means a machine that can run a modern browser; it does not mean a measured frame-rate target. No frame-rate number is promised here.
 - True-random kill rolls stay an optional switch, off by default, and are not part of the learning path.
 - The C++ program stays in this repository as the reference. Removing it is not assumed.
 
-## Open clarifications
+## Resolved decisions
 
-Every `[NEEDS CLARIFICATION]` marker above, in one place:
+The questions that were open on 2026-12-01 are closed:
 
-1. **Audience (FR-013).** Who is the learner, and is there an age floor? Curious adults, secondary school, a university course, or whoever opens the page?
-2. **Classroom use (FR-014).** Self-directed only, or also a teacher with a group? If teachers are in scope, do they only assign scenarios we ship, or do they write their own?
-3. **Language priority (FR-006).** Must English and German ship together every time, or may English land first if German follows immediately?
-4. **Public site timing (backlog P1).** Publish on GitHub Pages now so non-programmers can open the app, or wait until at least one guided scenario exists?
+1. **Audience.** Everyone. No age limit and no age gate. Plain language for curious laypeople with no biology or computer-science background, with depth available for people who want it.
+2. **Classroom.** Not a goal. Self-directed learners only. Teacher dashboards, lesson authoring, and class management are out of scope.
+3. **Languages.** English may ship first. German follows shortly and is caught up before the next feature ships.
+4. **Public site.** GitHub Pages deploys only after the first guided lesson is finished. That completion is the gate.
