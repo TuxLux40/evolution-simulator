@@ -9,7 +9,7 @@
 ![OpenMP](https://img.shields.io/badge/parallel-OpenMP-4c8eda)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[Quick start](#-quick-start) · [Web app](#-web-app) · [How it works](#-how-it-works) · [Configuration](#%EF%B8%8F-configuration) · [Output](#-output) · [Tools](#-tools) · [Tests](#-tests)
+[Start the web app](#-start-the-web-app-yourself) · [C++ quick start](#-quick-start) · [Web app](#-web-app) · [How it works](#-how-it-works) · [Configuration](#%EF%B8%8F-configuration) · [Output](#-output) · [Tools](#-tools) · [Tests](#-tests)
 
 </div>
 
@@ -32,9 +32,55 @@ The original results are summarized in the video
 
 How to work on the web app or the C++ program: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## ▶ Start the web app yourself
+
+There is no public website. You run the browser app on your own computer. The `Dockerfile` in this repository builds only the C++ program. It does not start the web app.
+
+You need Node.js. From the repository root:
+
+```sh
+cd webapp
+npm install
+npm run dev
+```
+
+`npm run dev` opens a local site with hot reload. Stop it with Ctrl-C.
+
+To serve a static copy instead, build and then serve the `dist/` folder. `npm run preview` does that for you. Any other static file server pointed at `webapp/dist/` works the same way.
+
+```sh
+cd webapp
+npm install
+npm run build
+npm run preview
+```
+
+### Die Web-App selbst starten
+
+Es gibt keine öffentliche Website. Die Browser-App läuft auf dem eigenen Rechner. Die Datei `Dockerfile` in diesem Projekt baut nur das C++-Programm. Sie startet die Web-App nicht.
+
+Node.js wird gebraucht. Im Projektordner:
+
+```sh
+cd webapp
+npm install
+npm run dev
+```
+
+`npm run dev` öffnet eine lokale Seite und lädt Änderungen von selbst nach. Beenden mit Strg-C.
+
+Für eine statische Fassung erst bauen und dann den Ordner `dist/` ausliefern. `npm run preview` macht genau das. Jeder andere statische Datei-Server, der auf `webapp/dist/` zeigt, geht genauso.
+
+```sh
+cd webapp
+npm install
+npm run build
+npm run preview
+```
+
 ## 🚀 Quick start
 
-The easiest route is Docker, which is also what CI uses.
+Docker is only for the C++ program. It is also what CI uses to compile that program. It does not serve the web app.
 
 ```sh
 # 1. Build the toolchain image (once)
