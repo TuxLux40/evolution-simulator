@@ -108,6 +108,7 @@
   min-width: 0;
   min-height: 0;
   display: flex;
+  position: relative;
 }
 
 .world-canvas-container {
@@ -368,11 +369,68 @@ button.secondary {
   z-index: 5;
 }
 
-.learn-button {
+.canvas-corner-actions {
   position: absolute;
   bottom: 12px;
   right: 12px;
   z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+
+.canvas-corner-actions button {
+  font-size: 13px;
+}
+
+.event-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  width: min(420px, calc(100% - 24px));
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.event-hint-kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.event-hint p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.event-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.event-hint-actions button {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.event-hint-actions button.primary {
+  width: auto;
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .event-hint {
+    bottom: 52px;
+  }
 }
 
 .info-tooltip {
@@ -428,6 +486,7 @@ button.secondary {
 }
 
 .learn-modal {
+  position: relative;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border-strong);
   border-radius: 12px;
@@ -489,16 +548,79 @@ button.secondary {
   color: var(--color-text-secondary);
 }
 
-.learn-modal-content .in-sim {
+.learn-modal-content h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text);
+}
+
+.learn-modal-content .in-sim,
+.learn-modal-content .real-biology,
+.learn-modal-content .misconception {
   margin-top: 12px;
   padding: 10px 12px;
   background: var(--color-bg-elevated-2);
   border-radius: 8px;
+}
+
+.learn-modal-content .in-sim {
   border-left: 3px solid var(--color-accent);
 }
 
-.learn-modal-content .in-sim strong {
-  color: var(--color-text);
+.learn-modal-content .real-biology {
+  border-left: 3px solid var(--color-success);
+}
+
+.learn-modal-content .misconception {
+  border-left: 3px solid var(--color-warning);
+}
+
+.learn-modal-content .in-sim p,
+.learn-modal-content .real-biology p,
+.learn-modal-content .misconception p {
+  margin: 0;
+}
+
+.learn-modal-content .learn-sources {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.learn-modal-content .learn-sources ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.learn-modal-content .learn-sources li {
+  margin: 3px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.learn-modal-content .learn-sources a {
+  color: var(--color-link);
+}
+
+.learn-modal-content p.learn-sources-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .learn-modal-close {
