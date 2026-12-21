@@ -10,7 +10,7 @@
 
 ## Kurz auf Deutsch
 
-Das Produkt ist eine Lern-App im Browser, kein Forschungswerkzeug und kein zweites C++-Programm. Alle können sie nutzen, ohne Altersgrenze und ohne Vorkenntnisse; wer mehr will, findet Tiefe. Kein Unterricht und keine Lehrer-Werkzeuge. Es ist ein offener Sandkasten, kein Kurs und keine öffentliche Website: jede Person startet die App selbst. Menschen sollen zusehen, Knöpfe drehen und lesen können, warum manche Kreaturen überleben und wie ein kleines Gehirn aus dem Erbgut entsteht. Schon da: laufende Welt, Lern-Tafel mit elf Themen, Erklärungen an den Knöpfen, Kreaturen-Inspektor, Englisch und Deutsch. Englisch darf zuerst kommen, Deutsch wird nachgezogen, bevor das nächste Feature erscheint. Als Nächstes, in dieser Reihenfolge: Hinweise „Was passiert gerade?“, Kästen „echte Biologie gegen Modell“ samt typischer Irrtümer, freiwillige Versuchs-Karten, Glossar-Links, später ein lokales Beobachtungs-Heft mit Speicherstand. Übersetzte Beschriftungen im Gehirn-Bild und GIF bleiben ganz hinten. Texte stützen sich auf nachprüfbare Quellen. Das C++-Programm bleibt Referenz. Konten und ein eigener Server sind draußen.
+Das Produkt ist eine Lern-App im Browser, kein Forschungswerkzeug und kein zweites C++-Programm. Alle können sie nutzen, ohne Altersgrenze und ohne Vorkenntnisse; wer mehr will, findet Tiefe. Kein Unterricht und keine Lehrer-Werkzeuge. Es ist ein offener Sandkasten, kein Kurs und keine öffentliche Website: jede Person startet die App selbst. Menschen sollen zusehen, Knöpfe drehen und lesen können, warum manche Kreaturen überleben und wie ein kleines Gehirn aus dem Erbgut entsteht. Schon da: laufende Welt, Lern-Tafel mit elf Themen, Erklärungen an den Knöpfen, Kreaturen-Inspektor, Englisch und Deutsch, Hinweise „Was passiert gerade?“, Kästen „echte Biologie gegen Modell“, freiwillige Versuchs-Karten, Glossar-Links, ein freiwilliges Beobachtungsjournal und das Speichern und Laden eines Laufs auf dem eigenen Rechner. Englisch darf zuerst kommen, Deutsch wird nachgezogen, bevor das nächste Feature erscheint. Übersetzte Beschriftungen im Gehirn-Bild und GIF bleiben ganz hinten. Texte stützen sich auf nachprüfbare Quellen. Das C++-Programm bleibt Referenz. Konten und ein eigener Server sind draußen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -61,7 +61,7 @@ A learner clicks a creature and can see that it has a genome, a small brain (sen
 
 ### User Story 4 - Notice an idea without leaving the sandbox (Priority: P2)
 
-The product stays an open sandbox. Learning is embedded in free play, not a course and not a required path. A learner can ignore every hint and still run the world. When something notable happens, a dismissible "What's happening?" hint can point at an existing Learn topic. Optional experiment cards, contrast boxes, glossary links, and later a private journal sit in the same world.
+The product stays an open sandbox. Learning is embedded in free play, not a course and not a required path. A learner can ignore every hint and still run the world. When something notable happens, a dismissible "What's happening?" hint can point at an existing Learn topic. Optional experiment cards, contrast boxes, and glossary links sit in the same world. A private observation journal and save/load of a run are already there; both stay on the learner's computer, and both can be ignored.
 
 **Why this priority**: Free play is the product. These patterns help a newcomer notice an idea without turning the app into a sequence they must finish.
 
@@ -71,6 +71,8 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 
 1. **Given** a running world, **When** a generation ends, the survivor curve crashes, or the learner changes the selection rule, **Then** a dismissible "What's happening?" hint appears, linked to an existing Learn topic, and dismissing it leaves free play intact.
 2. **Given** an optional experiment card, **When** the learner ignores it, **Then** the world keeps running and no later card is required.
+3. **Given** the observation journal, **When** the learner leaves it collapsed, **Then** the world keeps running and nothing asks them to write a note.
+4. **Given** a saved run file, **When** the learner loads it, **Then** the same settings, generation, and creatures come back. A damaged file leaves the current world alone and says what is wrong, in the learner's language.
 
 ---
 
@@ -98,7 +100,7 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 - **FR-009**: The default world MUST stay usable on an ordinary laptop without a discrete GPU. The GPU backend stays optional.
 - **FR-010**: The C++ `biosim4` program MUST remain buildable as the reference. New learning features are NOT required to be duplicated there.
 - **FR-011**: The app MUST NOT present itself as research-grade or as a bit-identical replay of upstream biosim4.
-- **FR-012**: The app MUST stay an open sandbox. Learning support MUST be embedded in free play and MUST NOT be a required course or guided path. Build it in this order: (a) dismissible contextual "What's happening?" hints triggered by the end of a generation, a crash of the survivor curve, or a change of the selection rule, each linked to an existing Learn topic; (b) "real biology versus the model" boxes, plus the misconceptions of teleology, Lamarckism, fixed types, and a ladder of progress; (c) optional experiment cards that follow Predict, Observe, Explain, tied to existing sliders, with no required order; (d) inline glossary links to the Learn topics; (e) a local-only observation journal, and later save/load of a run on the learner's machine. English MAY ship first; German MUST be present before the next feature ships (FR-006). Educational text in these patterns MUST follow the source list below.
+- **FR-012**: The app MUST stay an open sandbox. Learning support MUST be embedded in free play and MUST NOT be a required course or guided path. These patterns are in the app, and none of them is required: (a) dismissible contextual "What's happening?" hints triggered by the end of a generation, a crash of the survivor curve, or a change of the selection rule, each linked to an existing Learn topic; (b) "real biology versus the model" boxes, plus the misconceptions of teleology, Lamarckism, fixed types, and a ladder of progress; (c) optional experiment cards that follow Predict, Observe, Explain, tied to existing sliders, with no required order; (d) inline glossary links to the Learn topics; (e) a local observation journal and save/load of a run. Notes and quick slots stay in the browser. A run file stays on the learner's computer. A damaged file MUST NOT change the running world. English MAY ship first; German MUST be present before the next feature ships (FR-006). Educational text in these patterns MUST follow the source list below.
 - **FR-013**: The audience is everyone. There is no age limit and no age gate. Content MUST be understandable for a curious layperson with no biology or computer-science background, in plain language, and MUST still offer depth for people who want it.
 - **FR-014**: The target is self-directed learners only. Teacher dashboards, lesson authoring, and class management MUST NOT be built.
 
@@ -109,6 +111,8 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 - **Experiment card**: An optional Predict-Observe-Explain prompt tied to one existing control. Shown as a collapsed, unordered "What if…?" list in the control sidebar. No required order. Built.
 - **Glossary link**: An inline term in a Learn topic or an experiment card. It opens that topic. The topic already on screen is not linked to itself. Built.
 - **Hint**: A dismissible "What's happening?" note tied to a sim event and a Learn topic. Built.
+- **Journal entry**: An optional Predict-Observe-Explain note stored on the learner's machine, with a short record of the run it was written against. Not an account.
+- **Run file**: A versioned JSON snapshot of one world (settings, creatures, positions, brains, and the random streams), stored on the learner's computer. Not an account and not a hosted save.
 - **Creature**: One individual with a genome, a neural net, a place, and optional parents.
 - **Run**: One world over generations, with a challenge, a seed when deterministic, and a compute backend (CPU or GPU).
 
@@ -123,6 +127,7 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 - **SC-005**: Automated tests for same-seed repeatability and CPU-versus-GPU-logic parity pass in the web app CI workflow.
 - **SC-006**: No learning feature requires an account or a server operated by this project.
 - **SC-007**: When the first sandbox hint ships, a learner can dismiss it and keep playing. Skipping an experiment card blocks nothing. No pattern requires finishing another one first, and none of them depend on a public website.
+- **SC-008**: A learner can leave the observation journal collapsed for a whole session. They can save a run to a file and load it back without an account. A file that is not a valid save does not change the world they already have open.
 
 ## Scope
 
@@ -130,7 +135,7 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 
 - The web app as the product: live world, controls, history, Learn panel, control tips, creature inspector, brain diagram, English and German, light and dark theme.
 - Explanations that tie a visible control or event to an evolutionary or neuroevolution idea, including an explicit distinction from real biology.
-- Sandbox-embedded learning: dismissible event hints, real-biology contrast boxes, optional experiment cards, glossary links, and a local journal. No required path and no public site.
+- Sandbox-embedded learning: dismissible event hints, real-biology contrast boxes, optional experiment cards, glossary links, and a local journal with save/load of a run. No required path and no public site.
 - CPU and GPU as two ways to run the same brain, with tests.
 - Sharing what you see with the exports that already exist (picture, config JSON, survivor table, WebM video, brain SVG), as support for learning, not as a media product.
 
@@ -153,9 +158,9 @@ Derived from what the app already is and from gaps named in `webapp/README.md` a
 | (b) | "Real biology versus the model" boxes, plus misconceptions | Each topic says how the living world differs, and names teleology, Lamarckism, fixed types, and the ladder of progress. | Built. Each topic has a real-biology note and a misconception note. |
 | (c) | Optional experiment cards | Predict, Observe, Explain, tied to sliders that already exist. No required order. Ignoring a card changes nothing. | Built. Collapsed "What if…?" list: mutation rate, survival rule, sexual vs asexual with a shared seed, terrain temperature, barriers. |
 | (d) | Inline glossary links | The `?` tips already open Learn topics from controls. Running explanation text should link the same topics in place. | Built. Learn topic text and experiment card text link terms in English and German. |
-| (e) | Local observation journal, later save/load | A private notebook on the learner's machine. Save and load of a running world (creatures, positions, brains) comes after the journal, still local only. Config JSON and a seed are not that save. | Not built. Save/load was already named in the web app README. |
+| (e) | Local observation journal and save/load of a run | A private notebook on the learner's machine, plus a versioned file of the running world (creatures, positions, brains, settings). Quick slots stay in the browser. Config JSON alone is not that save. | Built. Local only. No account and no upload. |
 | P3 | Translated labels inside the brain diagram | The rest of the UI and the Learn panel are English and German. The short sensor and action names inside the diagram SVG are not. | Known gap, called out in the web app README. |
-| P3 | GIF export | WebM video already covers recording. GIF was noted as a possible extra for places that will not play WebM. It does not teach a new idea. | Not built. Do not do it ahead of (a) through (e). |
+| P3 | GIF export | WebM video already covers recording. GIF was noted as a possible extra for places that will not play WebM. It does not teach a new idea. | Not built. Do not do it ahead of (a) through (d). |
 
 ## Assumptions
 
@@ -176,7 +181,7 @@ The questions that were open on 2026-12-01 are closed:
 2. **Classroom.** Not a goal. Self-directed learners only. Teacher dashboards, lesson authoring, and class management are out of scope.
 3. **Languages.** English may ship first. German follows shortly and is caught up before the next feature ships.
 4. **Hosting.** No public hosting. GitHub Pages is not a goal. Everyone runs the web app themselves. The Dockerfile is only for the C++ program.
-5. **Shape of learning.** An open sandbox, not guided lessons. Next work is the embedded patterns in FR-012, in the order (a) through (e).
+5. **Shape of learning.** An open sandbox, not guided lessons. The embedded patterns in FR-012, (a) through (e), are in the app. None of them is required.
 
 ## Sources for educational text
 

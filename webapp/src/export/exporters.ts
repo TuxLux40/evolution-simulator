@@ -23,6 +23,14 @@ export function exportConfigJSON(params: SimParams): void {
   downloadBlob(blob, `evolution-sim-config-${timestamp()}.json`);
 }
 
+export function downloadJson(prefix: string, value: unknown): void {
+  downloadBlob(new Blob([JSON.stringify(value)], { type: 'application/json' }), `${prefix}-${timestamp()}.json`);
+}
+
+export function downloadText(prefix: string, text: string, extension: string, mime: string): void {
+  downloadBlob(new Blob([text], { type: mime }), `${prefix}-${timestamp()}.${extension}`);
+}
+
 export function exportStatsCSV(survivorHistory: number[]): void {
   const rows = ['generation,survivors', ...survivorHistory.map((count, gen) => `${gen},${count}`)];
   const blob = new Blob([rows.join('\n')], { type: 'text/csv' });

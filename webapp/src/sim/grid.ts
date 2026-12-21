@@ -194,6 +194,25 @@ export class Grid {
    * hot patches speed it up (a stand-in for snow/mud/elevation). Never
    * blocks movement outright the way barriers do.
    */
+  /**
+   * Puts a saved barrier and terrain layer onto an empty grid.
+   * Used when a run file is loaded, so the layout is the one that was
+   * saved rather than a new roll of the random layout.
+   */
+  installSavedLayout(barriers: readonly Coord[], centers: readonly Coord[], terrain: readonly TerrainCell[]): void {
+    this.barrierLocations = [];
+    this.barrierCenters = [];
+    for (const loc of barriers) {
+      this.set(loc, BARRIER);
+      this.barrierLocations.push({ x: loc.x, y: loc.y });
+    }
+    for (const center of centers) this.barrierCenters.push({ x: center.x, y: center.y });
+    for (const cell of terrain) {
+      this.terrainSpeed[this.idx(cell.x, cell.y)] = cell.speed;
+      this.terrainLocations.push({ x: cell.x, y: cell.y, speed: cell.speed });
+    }
+  }
+
   createTerrain(terrainType: TerrainType, rng: Rng): void {
     this.terrainSpeed.fill(TERRAIN_SPEED_NEUTRAL);
     this.terrainLocations = [];
@@ -297,6 +316,23 @@ export class Signals {
     for (let i = 0; i < this.data.length; i++) {
       this.data[i] = this.data[i] >= fadeAmount ? this.data[i] - fadeAmount : 0;
     }
+  }
+
+  /** Non-zero scent cells only, so a saved run doesn't store a field of zeros. */
+  sparseCells(): Array<{ x: number; y: number; mag: number }> {
+    const cells: Array<{ x: number; y: number; mag: number }> = [];
+    for (let x = 0; x < this.sizeX; x++) {
+      for (let y = 0; y < this.sizeY; y++) {
+        const mag = this.data[this.idx(x, y)];
+        if (mag !== 0) cells.push({ x, y, mag });
+      }
+    }
+    return cells;
+  }
+
+  installSparse(cells: readonly { x: number; y: number; mag: number }[]): void {
+    this.zeroFill();
+    for (const cell of cells) this.data[this.idx(cell.x, cell.y)] = cell.mag;
   }
 }
 

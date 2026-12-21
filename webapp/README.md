@@ -47,6 +47,21 @@ npm test         # determinism and CPU vs GPU-logic checks
   snapshot, the current config as JSON, survivor-history as CSV, and a
   WebM video recording (via the browser's own `MediaRecorder`, no extra
   library).
+- **Save and load a run.** A JSON file keeps the settings, the creatures
+  (genomes, places, and the small brains, including a pinned neuron), the
+  generation clock, survivor history, walls, terrain, scent, and both
+  random streams. Loading it continues that same world on the CPU or the
+  GPU. A file that is damaged or from a newer app version does not change
+  the world you already have open. Three quick slots in the browser are
+  optional; the file is the copy you can move. Nothing is uploaded.
+- An optional **observation journal**, collapsed until you open it. Four
+  lines — what you changed, what you expect, what you saw, how you explain
+  it — plus a short note of the generation, survival rule, mutation,
+  reproduction, seed (when the run can be repeated), and how many survived.
+  Notes stay in this browser. You can edit or delete one, export JSON or
+  Markdown, and import a JSON journal. A note can keep a copy of the world,
+  or start a fresh run from the knobs it recorded. If you never open it,
+  nothing asks you to.
 - A **true-randomness** option for kill decisions: when killing is enabled,
   toggling this reseeds a dedicated RNG stream each generation from
   [drand](https://drand.love), the public randomness beacon Cloudflare
@@ -121,7 +136,7 @@ Limits, on purpose:
 - `src/render/` — the canvas renderer, the color-from-genome mapping, and
   the brain (neural net) SVG diagram.
 - `src/ui/` — the control panel, stats panel, creature inspector, history
-  chart, info tooltip, Learn panel, optional experiment cards, and the shared
+  chart, info tooltip, Learn panel, optional experiment cards, observation journal, and the shared
   slider+numeric-input field.
 - `src/content/topics.ts` — the ordered list of Learn topics; the actual
   copy (English + German) lives in `src/i18n/translations.ts` alongside
@@ -134,15 +149,16 @@ Limits, on purpose:
 - `src/theme/` — the light/dark theme context and the canvas color palette
   it drives (`palette.ts`, since `<canvas>` can't read CSS variables cheaply
   every frame).
-- `src/export/` — PNG/JSON/CSV/SVG downloads and WebM video recording.
+- `src/export/` — PNG/JSON/CSV/SVG downloads, run-file and journal downloads, and WebM video recording.
+- `src/journal/` — the observation journal: notes, browser storage, and JSON/Markdown export.
+- `src/persist/` — the small browser-storage helpers shared by the journal and the quick run slots.
 - `src/App.tsx` — wires the engine to the UI and owns top-level state.
 
 ## Not built (yet)
 
-A couple of ideas that came up but aren't in yet: save/load of a running
-simulation's full state, and GIF export (WebM video covers the same need
-with zero extra dependencies). [ilyabrilev's SFML fork](https://github.com/ilyabrilev/biosim4)
-of the original C++ project has both and is worth a look for reference.
+GIF export is still only an idea (WebM video covers the same need with zero
+extra dependencies). [ilyabrilev's SFML fork](https://github.com/ilyabrilev/biosim4)
+of the original C++ project has a GIF path and is worth a look for reference.
 
 Also out of scope for now: translating the compact sensor/action labels
 used only inside the technical brain-diagram SVG, and any language beyond

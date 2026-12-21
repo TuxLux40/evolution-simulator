@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type SimParams, type ComputeBackend, Challenge, BarrierType, TerrainType } from '../sim/params';
+import { QUICK_SLOT_COUNT, type SlotMeta } from '../persist/runSlots';
 import { GPU_MAX_NEURONS } from '../sim/gpuFeedForward';
 import { SliderField } from './SliderField';
 import { InfoTooltip } from './InfoTooltip';
@@ -8,6 +9,12 @@ import { useI18n } from '../i18n/I18nContext';
 import type { TopicKey } from '../content/topics';
 
 export type GpuStatus = 'checking' | 'available' | 'unavailable';
+
+export interface RunNotice {
+  tone: 'ok' | 'error' | 'warn';
+  key: string;
+  vars?: Record<string, string | number>;
+}
 
 interface ControlPanelProps {
   params: SimParams;
@@ -30,6 +37,13 @@ interface ControlPanelProps {
   isRecording: boolean;
   onToggleRecording: () => void;
   onOpenLearn: (topic: TopicKey) => void;
+  leading?: ReactNode;
+  onSaveRunFile: () => void;
+  onLoadRunFile: (file: File) => void;
+  onSaveSlot: (slot: number) => void;
+  onLoadSlot: (slot: number) => void;
+  slots: Array<SlotMeta | null>;
+  runNotice: RunNotice | null;
 }
 
 const STRUCTURAL_KEYS = [
@@ -106,8 +120,16 @@ export function ControlPanel(props: ControlPanelProps) {
     isRecording,
     onToggleRecording,
     onOpenLearn,
+    leading,
+    onSaveRunFile,
+    onLoadRunFile,
+    onSaveSlot,
+    onLoadSlot,
+    slots,
+    runNotice,
   } = props;
-  const { t } = useI18n();
+  const runFileRef = useRef<HTMLInputElement | null>(null);
+  const { t, language } = useI18n();
 
   const [pending, setPending] = useState<StructuralPatch>({
     sizeX: params.sizeX,
@@ -163,6 +185,7 @@ export function ControlPanel(props: ControlPanelProps) {
   return (
     <div className="panel control-panel">
       <h2>{t('controls.title')}</h2>
+      {leading}
 
       <div className="button-row">
         <button onClick={onPlayPause}>{running ? t('controls.pause') : t('controls.play')}</button>
@@ -347,6 +370,54 @@ export function ControlPanel(props: ControlPanelProps) {
       </fieldset>
 
       <fieldset className="field-group">
+        <legend>{t('run.title')}</legend>
+        <p className="hint">{t('run.hint')}</p>
+        <div className="button-row">
+          <button type="button" onClick={onSaveRunFile}>
+            {t('run.saveFile')}
+          </button>
+          <button type="button" onClick={() => runFileRef.current?.click()}>
+            {t('run.loadFile')}
+          </button>
+          <input
+            ref={runFileRef}
+            className="visually-hidden"
+            type="file"
+            accept="application/json,.json"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) onLoadRunFile(file);
+            }}
+          />
+        </div>
+        <p className="hint">{t('run.slots')}</p>
+        {Array.from({ length: QUICK_SLOT_COUNT }, (_, index) => {
+          const slot = index + 1;
+          const meta = slots[index] ?? null;
+          const when = meta ? formatSlotWhen(meta.savedAt, language) : '';
+          return (
+            <div className="slot-row" key={slot}>
+              <span className="slot-meta">{meta ? t('run.slotMeta', { n: slot, generation: meta.generation, when }) : t('run.slotEmpty', { n: slot })}</span>
+              <button type="button" onClick={() => onSaveSlot(slot)}>
+                {t('run.saveSlot', { n: slot })}
+              </button>
+              <button type="button" onClick={() => onLoadSlot(slot)} disabled={!meta}>
+                {t('run.loadSlot', { n: slot })}
+              </button>
+            </div>
+          );
+        })}
+        {runNotice && (
+          <p className={runNotice.tone === 'ok' ? 'hint ok' : runNotice.tone === 'warn' ? 'hint warn' : 'hint error'} role="status" aria-live="polite">
+            {t(runNotice.key, runNotice.vars)}
+          </p>
+        )}
+      </fieldset>
+
+      <fieldset className="field-group">
         <legend>
           {t('controls.worldPopulation')}
           <InfoTooltip topicKey="geneticDrift" onOpenLearn={onOpenLearn} />
@@ -409,4 +480,10 @@ export function ControlPanel(props: ControlPanelProps) {
       </fieldset>
     </div>
   );
+}
+
+function formatSlotWhen(iso: string, language: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
