@@ -4,6 +4,7 @@ import { QUICK_SLOT_COUNT, type SlotMeta } from '../persist/runSlots';
 import { GPU_MAX_NEURONS } from '../sim/gpuFeedForward';
 import { SliderField } from './SliderField';
 import { InfoTooltip } from './InfoTooltip';
+import { ExperimentCards } from './ExperimentCards';
 import { useI18n } from '../i18n/I18nContext';
 import type { TopicKey } from '../content/topics';
 
@@ -195,6 +196,8 @@ export function ControlPanel(props: ControlPanelProps) {
           {t('controls.restartRun')}
         </button>
       </div>
+
+      <ExperimentCards onOpenLearn={onOpenLearn} onApplyLive={onLiveChange} onApplyRestart={onApplyStructural} />
 
       <SliderField label={t('controls.simSpeed')} value={params.stepsPerFrame} min={1} max={20} step={1} formatValue={() => speedLabel} onChange={(v) => onLiveChange({ stepsPerFrame: v })} />
 

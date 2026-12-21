@@ -10,6 +10,8 @@ import { ControlPanel, type GpuStatus } from './ui/ControlPanel';
 import { StatsPanel } from './ui/StatsPanel';
 import { CreatureInspector } from './ui/CreatureInspector';
 import { LearnPanel } from './ui/LearnPanel';
+import { EventHint } from './ui/EventHint';
+import { useEventHints } from './learn/useEventHints';
 import { exportConfigJSON, exportStatsCSV, exportCanvasPNG, CanvasVideoRecorder, downloadJson } from './export/exporters';
 import { useTheme, type ThemeMode } from './theme/ThemeContext';
 import { useI18n, LANGUAGES } from './i18n/I18nContext';
@@ -42,6 +44,7 @@ function App() {
   const [learnTopic, setLearnTopic] = useState<TopicKey | null | undefined>(undefined); // undefined = closed
   const [slots, setSlots] = useState<Array<SlotMeta | null>>(() => readSlotIndex(browserStore()));
   const [runNotice, setRunNotice] = useState<RunNotice | null>(null);
+  const hints = useEventHints(stats, resetToken);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,6 +59,7 @@ function App() {
   const handleLiveChange = (patch: Partial<SimParams>) => {
     engine.updateParams(patch);
     setParams((p) => ({ ...p, ...patch }));
+    hints.noteParamPatch(patch);
     if (patch.killUsesTrueRng) void engine.reseedKillRngFromDrand();
   };
 
@@ -302,9 +306,23 @@ function App() {
               </button>
             </div>
           )}
-          <button className="learn-button" onClick={() => setLearnTopic(null)}>
-            {t('learn.button')}
-          </button>
+          {hints.visible && (
+            <EventHint hint={hints.visible} onOpenTopic={openLearn} onDismiss={hints.dismiss} onMute={() => hints.setMuted(true)} />
+          )}
+          <div className="canvas-corner-actions">
+            <button
+              type="button"
+              className={hints.muted ? 'secondary' : 'active'}
+              aria-pressed={!hints.muted}
+              title={t(hints.muted ? 'hint.unmute' : 'hint.mute')}
+              onClick={() => hints.setMuted(!hints.muted)}
+            >
+              {t(hints.muted ? 'hint.toggleOff' : 'hint.toggleOn')}
+            </button>
+            <button type="button" className="learn-button" onClick={() => setLearnTopic(null)}>
+              {t('learn.button')}
+            </button>
+          </div>
         </main>
         {selectedUid !== null ? (
           <CreatureInspector
@@ -321,7 +339,9 @@ function App() {
           <StatsPanel stats={stats} onOpenLearn={openLearn} />
         )}
       </div>
-      {learnTopic !== undefined && <LearnPanel initialTopic={learnTopic} onClose={() => setLearnTopic(undefined)} />}
+      {learnTopic !== undefined && (
+        <LearnPanel key={learnTopic ?? 'overview'} initialTopic={learnTopic} onClose={() => setLearnTopic(undefined)} />
+      )}
     </div>
   );
 }

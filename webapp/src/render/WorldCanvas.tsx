@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { SimulationEngine, EngineSnapshot } from '../sim/engine';
-import { colorFromHash } from './colorFromGenome';
+import { colorDiversity, colorFromHash } from './colorFromGenome';
 import { CANVAS_PALETTES, type CanvasPalette } from '../theme/palette';
 import type { ResolvedTheme } from '../theme/ThemeContext';
 
@@ -12,6 +12,11 @@ export interface WorldStats {
   aliveCount: number;
   lastSurvivorCount: number;
   survivorHistory: number[];
+  /** Copy of `survivorHistory.length` taken when these stats were read. */
+  historyLength: number;
+  /** Share of distinct render colors among living creatures, from 0 to 1. */
+  colorDiversity: number;
+  colorSampleSize: number;
   population: number;
   isFinished: boolean;
 }
@@ -408,6 +413,7 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(funct
 
       statsThrottleRef.current++;
       if (onStatsRef.current && statsThrottleRef.current % 3 === 0) {
+        const colors = colorDiversity(snapshot.individuals);
         onStatsRef.current({
           generation: snapshot.generation,
           simStep: snapshot.simStep,
@@ -416,6 +422,9 @@ export const WorldCanvas = forwardRef<WorldCanvasHandle, WorldCanvasProps>(funct
           aliveCount: snapshot.aliveCount,
           lastSurvivorCount: snapshot.lastSurvivorCount,
           survivorHistory: snapshot.survivorHistory,
+          historyLength: snapshot.survivorHistory.length,
+          colorDiversity: colors.diversity,
+          colorSampleSize: colors.sampleSize,
           population: engine.params.population,
           isFinished: snapshot.isFinished,
         });
