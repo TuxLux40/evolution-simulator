@@ -62,7 +62,15 @@ npm test         # determinism and CPU vs GPU-logic checks
   with a plain-language explanation *and* a note on exactly how it maps to
   something happening in this simulator. Small **?** icons next to the
   relevant controls open the panel straight to that topic, so you don't
-  have to go looking for the connection yourself.
+  have to go looking for the connection yourself. Words such as mutation,
+  phenotype, or natural selection inside those texts are links to the matching
+  topic. The topic you are already reading is not linked to itself.
+- An optional **What if…?** list in the control sidebar (collapsed until you
+  open it). Five cards — mutation rate, survival rule, sexual versus asexual
+  reproduction from one shared seed, cold or hot ground, and walls — each with
+  a guess, something to watch, and a hidden explanation. Skip any of them.
+  Nothing is required, and nothing waits on another card. On the controls,
+  "challenge" means the survival rule.
 - **Dark/light mode**, defaulting to your OS preference with a manual
   override (persisted), and a **language switcher** (English/German, also
   persisted) covering the full UI and the Learn content. (Not translated:
@@ -113,10 +121,15 @@ Limits, on purpose:
 - `src/render/` — the canvas renderer, the color-from-genome mapping, and
   the brain (neural net) SVG diagram.
 - `src/ui/` — the control panel, stats panel, creature inspector, history
-  chart, info tooltip, Learn panel, and the shared slider+numeric-input field.
+  chart, info tooltip, Learn panel, optional experiment cards, and the shared
+  slider+numeric-input field.
 - `src/content/topics.ts` — the ordered list of Learn topics; the actual
   copy (English + German) lives in `src/i18n/translations.ts` alongside
   every other UI string.
+- `src/content/glossary.ts` — whole-word terms, in English and German, that
+  open a Learn topic from running text.
+- `src/content/experiments.ts` — the five optional What-if cards and the
+  setup each "Try this setup" button applies.
 - `src/i18n/` — the translation dictionary and the `useI18n()` hook/context.
 - `src/theme/` — the light/dark theme context and the canvas color palette
   it drives (`palette.ts`, since `<canvas>` can't read CSS variables cheaply
