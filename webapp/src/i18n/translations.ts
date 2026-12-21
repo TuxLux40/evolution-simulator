@@ -341,6 +341,91 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       'You changed the walls. They block movement, so the path that still satisfies the survival rule just changed. The walls are a model obstacle, not a habitat.',
     'hint.geneticConvergence':
       'Many creatures now share almost the same color, so their genes have become very similar. That happened across generations in the population, not because each one decided to match the others.',
+
+    'experiments.title': 'What if…?',
+    'experiments.intro':
+      'Optional ideas. Open one, skip them, or keep playing. Each card stands on its own. On the controls, the word challenge means the survival rule of this world.',
+    'experiments.trySetup': 'Try this setup',
+    'experiments.predict': 'Predict',
+    'experiments.observe': 'Observe',
+    'experiments.explain': 'Explain',
+    'experiments.showExplanation': 'Show explanation',
+    'experiments.hideExplanation': 'Hide explanation',
+    'experiments.notScored': 'These guesses are only for you.',
+    'experiments.controlLabel': 'Control',
+    'experiments.related': 'Read more',
+    'experiments.guesses': 'Quick guesses',
+    'glossary.openTopic': 'Read about {topic}: {term}',
+
+    'experiment.mutationRate.question': 'What happens if you crank up the mutation rate?',
+    'experiment.mutationRate.setup':
+      'The control is Point mutation rate. This button sets it near 2%. The new rate is used when children are made, at the end of the generation. You can move the slider again whenever you want.',
+    'experiment.mutationRate.control': 'Point mutation rate',
+    'experiment.mutationRate.predict1': 'Will the creatures look more different from each other?',
+    'experiment.mutationRate.predict2': 'Will useful brains stay intact, or fall apart?',
+    'experiment.mutationRate.chip1': 'More different colors',
+    'experiment.mutationRate.chip2': 'Fewer survivors',
+    'experiment.mutationRate.chip3': 'Almost no change',
+    'experiment.mutationRate.observe':
+      'Watch the colors and the survivors-per-generation curve. Color comes from the genes, so a wild mix of colors means the inherited code is scattering. Let the run play through the end of a generation.',
+    'experiment.mutationRate.explain':
+      'A higher mutation rate puts more random changes into each child. The crowd often looks more mixed, and you may see more colors. The same randomness also breaks wires in the tiny brains, so fewer creatures reach the safe zone and the survivor curve can fall. In living things, a mutation is a copying accident too, and most changes do nothing useful. Here the rate is a knob you set. Real creatures do not have that knob.',
+
+    'experiment.survivalRule.question': 'What happens when you switch the survival rule from Right half to a Corner?',
+    'experiment.survivalRule.setup':
+      'The control is labeled Selection challenge. That name means the survival rule, the pass-or-fail check at the end of a generation. This button sets the rule to Any corner. If you want a clear before-and-after, set Right half yourself first, then press the button. You can change the rule again right away.',
+    'experiment.survivalRule.control': 'Selection challenge',
+    'experiment.survivalRule.predict1': 'Will the same creatures still pass?',
+    'experiment.survivalRule.predict2': 'Will the crowd need a different way of moving?',
+    'experiment.survivalRule.chip1': 'Only corner-finders pass',
+    'experiment.survivalRule.chip2': 'Everyone still passes',
+    'experiment.survivalRule.chip3': 'The curve stays flat',
+    'experiment.survivalRule.observe':
+      'Watch where creatures gather and whether the survivor count drops right after the generation ends. Turn on the preview if you want to see who would pass the current rule.',
+    'experiment.survivalRule.explain':
+      'The survival rule is the selection pressure of this world. Right half lets anyone on the right side have children. A corner is a smaller spot, so fewer ways of moving still work. A crowd that was doing well can suddenly struggle. Over later generations, ways of moving that reach the corner can become more common. That is adaptation in this model: a change in the population, not a creature trying to improve. The rule is a choice in the program, not a law of nature.',
+
+    'experiment.reproductionSeed.question': 'What changes between sexual and asexual reproduction from the exact same starting seed?',
+    'experiment.reproductionSeed.setup':
+      'The control is Sexual reproduction (two parents). A fair comparison needs the same luck at the start. This button turns on a fixed random start with seed {seed} and restarts the world. Note whether two parents are on, watch a few generations, then flip that checkbox and press the button again. Only that switch should differ. You can turn the fixed start off again afterward.',
+    'experiment.reproductionSeed.control': 'Sexual reproduction',
+    'experiment.reproductionSeed.predict1': 'Will one parent keep the crowd steadier for longer?',
+    'experiment.reproductionSeed.predict2': 'Will mixing two parents make new color mixes faster?',
+    'experiment.reproductionSeed.chip1': 'Mixing changes colors faster',
+    'experiment.reproductionSeed.chip2': 'One parent stays steadier',
+    'experiment.reproductionSeed.chip3': 'The seed makes both runs identical forever',
+    'experiment.reproductionSeed.observe':
+      'Watch colors and the survivor curve over the first generations. Restart from the same seed after you flip the reproduction checkbox, so the runs share a starting point.',
+    'experiment.reproductionSeed.explain':
+      'With one parent, a child is a copy plus mutation. With two parents, the child is a mix of both gene lists, so differences that already exist get reshuffled before any new mutation. The fixed seed starts the random numbers in the same place, which makes the comparison fair: same world, same luck, one switch. Real sexual reproduction also involves bodies, mates, and chromosomes. This switch does not.',
+
+    'experiment.terrainTemperature.question': 'What happens when the ground turns cold or hot?',
+    'experiment.terrainTemperature.setup':
+      'The control is Terrain. This button picks the temperature gradient: cold on one side, hot on the other. The ground changes when the next generation starts, the same way the Terrain menu does. You can pick another terrain right after.',
+    'experiment.terrainTemperature.control': 'Terrain',
+    'experiment.terrainTemperature.predict1': 'Will creatures move more slowly on the cold ground?',
+    'experiment.terrainTemperature.predict2': 'Will a way of moving that works on the hot side still work on the cold side?',
+    'experiment.terrainTemperature.chip1': 'Cold ground slows them',
+    'experiment.terrainTemperature.chip2': 'Hot ground speeds them',
+    'experiment.terrainTemperature.chip3': 'Temperature does nothing',
+    'experiment.terrainTemperature.observe':
+      'Blue ground is cold and amber ground is hot. Watch how fast creatures cross each side, and whether a later generation spends more time where moving is easier.',
+    'experiment.terrainTemperature.explain':
+      'In this model, temperature only changes movement speed. Cold slows a step and hot speeds it up. Nobody freezes or burns. It is a stand-in so the world is not the same everywhere. If later generations move differently on the two sides, that is adaptation of the population: some inherited ways of moving left more offspring. Real heat and cold affect bodies in many ways, not as a simple speed change.',
+
+    'experiment.barriers.question': 'What happens when you add walls blocking the path to the safe zone?',
+    'experiment.barriers.setup':
+      'The control is Barriers. This button adds a fixed vertical bar. The wall appears when the next generation starts. The safe zone is still whatever survival rule you picked. You can remove the wall again with the same menu.',
+    'experiment.barriers.control': 'Barriers',
+    'experiment.barriers.predict1': 'Will fewer creatures reach the safe zone at first?',
+    'experiment.barriers.predict2': 'Can a path around the wall become common later?',
+    'experiment.barriers.chip1': 'Fewer survivors at first',
+    'experiment.barriers.chip2': 'The wall ends the run',
+    'experiment.barriers.chip3': 'They find a way around',
+    'experiment.barriers.observe':
+      'Watch creatures meet the gray wall, and watch the survivor curve. If the curve hits zero, this program starts a fresh population.',
+    'experiment.barriers.explain':
+      'A wall does not change the survival rule. It changes who can reach the place that rule rewards. Creatures that happen to move around the wall have children. The others do not. That is natural selection on a harder path. If nobody gets through, the survivor curve hits zero and the program starts over. That restart is an extreme bottleneck, and it is a rule of this program, not what nature does. Touching the wall does not rewrite the genes.',
   },
 
   de: {
@@ -677,5 +762,90 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       'Du hast die Wände geändert. Sie blockieren Bewegung, also hat sich der Weg geändert, der die Überlebensregel noch erfüllt. Die Wände sind ein Modellhindernis, kein Lebensraum.',
     'hint.geneticConvergence':
       'Viele Kreaturen haben jetzt fast dieselbe Farbe, ihre Gene sind also sehr ähnlich geworden. Das ist über Generationen in der Population passiert, nicht weil jede einzelne beschlossen hat, den anderen zu gleichen.',
+
+    'experiments.title': 'Was wäre, wenn …?',
+    'experiments.intro':
+      'Optionale Ideen. Öffne eine, lass sie liegen, oder spiel weiter. Jede Karte steht für sich. In der Steuerung meint das Wort Herausforderung die Überlebensregel dieser Welt.',
+    'experiments.trySetup': 'Diese Einstellung ausprobieren',
+    'experiments.predict': 'Vermuten',
+    'experiments.observe': 'Beobachten',
+    'experiments.explain': 'Erklären',
+    'experiments.showExplanation': 'Erklärung anzeigen',
+    'experiments.hideExplanation': 'Erklärung ausblenden',
+    'experiments.notScored': 'Diese Vermutungen sind nur für dich.',
+    'experiments.controlLabel': 'Regler',
+    'experiments.related': 'Weiterlesen',
+    'experiments.guesses': 'Kurze Vermutungen',
+    'glossary.openTopic': 'Mehr zu {topic}: {term}',
+
+    'experiment.mutationRate.question': 'Was passiert, wenn du die Mutationsrate stark erhöhst?',
+    'experiment.mutationRate.setup':
+      'Der Regler heißt Punktmutationsrate. Diese Schaltfläche stellt ihn auf etwa 2 %. Die neue Rate gilt, wenn am Ende der Generation Kinder entstehen. Den Regler kannst du danach wieder verschieben.',
+    'experiment.mutationRate.control': 'Punktmutationsrate',
+    'experiment.mutationRate.predict1': 'Sehen die Kreaturen danach unterschiedlicher aus?',
+    'experiment.mutationRate.predict2': 'Bleiben brauchbare Gehirne heil, oder gehen sie kaputt?',
+    'experiment.mutationRate.chip1': 'Mehr verschiedene Farben',
+    'experiment.mutationRate.chip2': 'Weniger Überlebende',
+    'experiment.mutationRate.chip3': 'Fast keine Änderung',
+    'experiment.mutationRate.observe':
+      'Achte auf die Farben und auf die Kurve der Überlebenden pro Generation. Die Farbe kommt aus den Genen, deshalb bedeutet ein wildes Farbgemisch, dass der vererbte Code sich verstreut. Lass den Lauf bis zum Ende einer Generation weiterlaufen.',
+    'experiment.mutationRate.explain':
+      'Eine höhere Rate baut mehr zufällige Änderungen in jedes Kind ein. Die Menge sieht oft bunter aus. Dieselbe Zufälligkeit zerreißt aber auch Leitungen in den Mini-Gehirnen, sodass weniger Kreaturen die sichere Zone erreichen und die Kurve fallen kann. Eine Mutation ist auch bei Lebewesen ein Kopierunfall, und die meisten Änderungen nützen nichts. Hier ist die Rate ein Knopf. Echte Lebewesen haben diesen Knopf nicht.',
+
+    'experiment.survivalRule.question': 'Was passiert, wenn du die Überlebensregel von der rechten Hälfte auf eine Ecke umstellst?',
+    'experiment.survivalRule.setup':
+      'Der Regler heißt Selektionsherausforderung. Der Name meint die Überlebensregel, die Prüfung am Ende einer Generation. Diese Schaltfläche stellt die Regel auf Beliebige Ecke. Für einen klaren Vorher-nachher-Vergleich stellst du zuerst selbst Rechte Hälfte ein und drückst dann die Schaltfläche. Die Regel kannst du sofort wieder ändern.',
+    'experiment.survivalRule.control': 'Selektionsherausforderung',
+    'experiment.survivalRule.predict1': 'Schaffen es dieselben Kreaturen noch?',
+    'experiment.survivalRule.predict2': 'Braucht die Menge eine andere Art, sich zu bewegen?',
+    'experiment.survivalRule.chip1': 'Nur wer die Ecke findet, besteht',
+    'experiment.survivalRule.chip2': 'Alle bestehen weiter',
+    'experiment.survivalRule.chip3': 'Die Kurve bleibt flach',
+    'experiment.survivalRule.observe':
+      'Schau, wo sich die Kreaturen sammeln, und ob die Zahl der Überlebenden direkt nach dem Generationsende fällt. Mit der Vorschau siehst du, wer die aktuelle Regel schon erfüllen würde.',
+    'experiment.survivalRule.explain':
+      'Die Überlebensregel ist der Selektionsdruck dieser Welt. Die rechte Hälfte lässt jede Kreatur auf der rechten Seite Kinder bekommen. Eine Ecke ist ein kleinerer Fleck, deshalb passen weniger Bewegungen. Einer Menge, der es gut ging, kann es plötzlich schlecht gehen. Über spätere Generationen können Bewegungen häufiger werden, die die Ecke erreichen. Das ist Anpassung in diesem Modell: eine Änderung in der Population, nicht eine Kreatur, die sich verbessern will. Die Regel ist eine Wahl im Programm, kein Naturgesetz.',
+
+    'experiment.reproductionSeed.question': 'Was ändert sich zwischen sexueller und asexueller Fortpflanzung beim gleichen Start-Seed?',
+    'experiment.reproductionSeed.setup':
+      'Der Regler heißt Sexuelle Fortpflanzung (zwei Elternteile). Ein fairer Vergleich braucht dasselbe Glück am Start. Diese Schaltfläche schaltet einen festen Zufallsstart mit Seed {seed} ein und startet die Welt neu. Merk dir, ob zwei Elternteile an sind, schau ein paar Generationen zu, leg den Schalter um und drücke die Schaltfläche noch einmal. Nur dieser Schalter soll sich unterscheiden. Den festen Start kannst du danach wieder ausmachen.',
+    'experiment.reproductionSeed.control': 'Sexuelle Fortpflanzung',
+    'experiment.reproductionSeed.predict1': 'Bleibt die Menge mit nur einem Elternteil länger ähnlich?',
+    'experiment.reproductionSeed.predict2': 'Mischt das Zusammenlegen zweier Eltern die Farben schneller neu?',
+    'experiment.reproductionSeed.chip1': 'Mischen ändert die Farben schneller',
+    'experiment.reproductionSeed.chip2': 'Ein Elternteil bleibt ruhiger',
+    'experiment.reproductionSeed.chip3': 'Der Seed macht beide Läufe für immer gleich',
+    'experiment.reproductionSeed.observe':
+      'Achte in den ersten Generationen auf Farben und auf die Überlebendenkurve. Starte nach dem Umlegen des Fortpflanzungsschalters neu vom selben Seed, damit beide Läufe denselben Anfang haben.',
+    'experiment.reproductionSeed.explain':
+      'Bei einem Elternteil ist das Kind eine Kopie plus Mutation. Bei zwei Elternteilen ist das Kind eine Mischung aus beiden Genlisten, deshalb werden Unterschiede, die es schon gibt, neu gemischt, noch bevor eine neue Mutation dazukommt. Der feste Seed lässt die Zufallszahlen an derselben Stelle beginnen. So wird der Vergleich fair: gleiche Welt, gleiches Glück, ein Schalter. Echte sexuelle Fortpflanzung hat auch Körper, Partner und Chromosomen. Dieser Schalter hat das nicht.',
+
+    'experiment.terrainTemperature.question': 'Was passiert, wenn der Boden kalt oder heiß wird?',
+    'experiment.terrainTemperature.setup':
+      'Der Regler heißt Terrain. Diese Schaltfläche wählt den Temperaturverlauf: eine Seite kalt, die andere heiß. Der Boden wechselt zum Start der nächsten Generation, genau wie das Terrain-Menü. Danach kannst du ein anderes Terrain wählen.',
+    'experiment.terrainTemperature.control': 'Terrain',
+    'experiment.terrainTemperature.predict1': 'Bewegen sich Kreaturen auf kaltem Boden langsamer?',
+    'experiment.terrainTemperature.predict2': 'Funktioniert eine Bewegung auf der heißen Seite auch auf der kalten?',
+    'experiment.terrainTemperature.chip1': 'Kälte bremst sie',
+    'experiment.terrainTemperature.chip2': 'Hitze macht sie schneller',
+    'experiment.terrainTemperature.chip3': 'Temperatur ändert nichts',
+    'experiment.terrainTemperature.observe':
+      'Blauer Boden ist kalt, bernsteinfarbener ist heiß. Schau, wie schnell Kreaturen jede Seite überqueren, und ob eine spätere Generation mehr Zeit dort verbringt, wo das Laufen leichter ist.',
+    'experiment.terrainTemperature.explain':
+      'In diesem Modell ändert Temperatur nur die Bewegungsgeschwindigkeit. Kalt bremst einen Schritt, heiß beschleunigt ihn. Niemand erfriert oder verbrennt. Es ist ein Stellvertreter, damit die Welt nicht überall gleich ist. Wenn sich spätere Generationen auf den beiden Seiten anders bewegen, ist das Anpassung der Population: manche vererbten Bewegungen haben mehr Nachkommen hinterlassen. Echte Hitze und Kälte wirken auf Körper auf viele Arten, nicht als einfache Tempoänderung.',
+
+    'experiment.barriers.question': 'Was passiert, wenn du Wände einbaust, die den Weg in die sichere Zone versperren?',
+    'experiment.barriers.setup':
+      'Der Regler heißt Barrieren. Diese Schaltfläche setzt einen festen senkrechten Balken. Die Wand erscheint zum Start der nächsten Generation. Die sichere Zone bleibt die Überlebensregel, die du gewählt hast. Im selben Menü kannst du die Wand wieder entfernen.',
+    'experiment.barriers.control': 'Barrieren',
+    'experiment.barriers.predict1': 'Erreichen zuerst weniger Kreaturen die sichere Zone?',
+    'experiment.barriers.predict2': 'Kann ein Weg um die Wand herum später häufig werden?',
+    'experiment.barriers.chip1': 'Zuerst weniger Überlebende',
+    'experiment.barriers.chip2': 'Die Wand beendet den Lauf',
+    'experiment.barriers.chip3': 'Sie finden einen Weg herum',
+    'experiment.barriers.observe':
+      'Schau, wie Kreaturen auf die graue Wand treffen, und schau auf die Überlebendenkurve. Fällt die Kurve auf null, startet dieses Programm eine frische Population.',
+    'experiment.barriers.explain':
+      'Eine Wand ändert die Überlebensregel nicht. Sie ändert, wer den Ort erreichen kann, den die Regel belohnt. Kreaturen, die zufällig um die Wand herumkommen, bekommen Kinder. Die anderen nicht. Das ist natürliche Selektion auf einem schwereren Weg. Kommt niemand durch, fällt die Kurve auf null und das Programm startet neu. Dieser Neustart ist ein extremer Populationsengpass, und er ist eine Regel dieses Programms, nicht das, was die Natur tut. Die Wand zu berühren schreibt die Gene einer Kreatur nicht um.',
   },
 };

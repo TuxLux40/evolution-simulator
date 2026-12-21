@@ -106,8 +106,9 @@ The product stays an open sandbox. Learning is embedded in free play, not a cour
 
 - **Learner**: A person using the web app to understand an idea. Not an account.
 - **Topic**: One explanation (idea plus "in this simulator"), in English and German, optionally opened from a control.
-- **Experiment card**: An optional Predict-Observe-Explain prompt tied to an existing slider. No required order. Not built yet.
-- **Hint**: A dismissible "What's happening?" note tied to a sim event and a Learn topic. Not built yet.
+- **Experiment card**: An optional Predict-Observe-Explain prompt tied to one existing control. Shown as a collapsed, unordered "What if…?" list in the control sidebar. No required order. Built.
+- **Glossary link**: An inline term in a Learn topic or an experiment card. It opens that topic. The topic already on screen is not linked to itself. Built.
+- **Hint**: A dismissible "What's happening?" note tied to a sim event and a Learn topic. Built.
 - **Creature**: One individual with a genome, a neural net, a place, and optional parents.
 - **Run**: One world over generations, with a challenge, a seed when deterministic, and a compute backend (CPU or GPU).
 
@@ -148,10 +149,10 @@ Derived from what the app already is and from gaps named in `webapp/README.md` a
 
 | Priority | Item | Why it is here | State |
 | --- | --- | --- | --- |
-| (a) | Dismissible "What's happening?" hints | When a generation ends, the survivor curve crashes, or the learner changes the selection rule, a hint linked to an existing Learn topic can name what just happened. Dismissing it returns to free play. | Not built. First in the sandbox learning order. |
-| (b) | "Real biology versus the model" boxes, plus misconceptions | Topics already have an "In this simulator" section. They do not yet say how the living world differs, or name teleology, Lamarckism, fixed types, and the ladder of progress. | Partial (simulator mapping exists; the contrast box and the misconception notes do not). |
-| (c) | Optional experiment cards | Predict, Observe, Explain, tied to sliders that already exist. No required order. Ignoring a card changes nothing. | Not built. |
-| (d) | Inline glossary links | The `?` tips already open Learn topics from controls. Running explanation text should link the same topics in place. | Not built. |
+| (a) | Dismissible "What's happening?" hints | When a generation ends, the survivor curve crashes, or the learner changes the selection rule, a hint linked to an existing Learn topic can name what just happened. Dismissing it returns to free play. | Built. |
+| (b) | "Real biology versus the model" boxes, plus misconceptions | Each topic says how the living world differs, and names teleology, Lamarckism, fixed types, and the ladder of progress. | Built. Each topic has a real-biology note and a misconception note. |
+| (c) | Optional experiment cards | Predict, Observe, Explain, tied to sliders that already exist. No required order. Ignoring a card changes nothing. | Built. Collapsed "What if…?" list: mutation rate, survival rule, sexual vs asexual with a shared seed, terrain temperature, barriers. |
+| (d) | Inline glossary links | The `?` tips already open Learn topics from controls. Running explanation text should link the same topics in place. | Built. Learn topic text and experiment card text link terms in English and German. |
 | (e) | Local observation journal, later save/load | A private notebook on the learner's machine. Save and load of a running world (creatures, positions, brains) comes after the journal, still local only. Config JSON and a seed are not that save. | Not built. Save/load was already named in the web app README. |
 | P3 | Translated labels inside the brain diagram | The rest of the UI and the Learn panel are English and German. The short sensor and action names inside the diagram SVG are not. | Known gap, called out in the web app README. |
 | P3 | GIF export | WebM video already covers recording. GIF was noted as a possible extra for places that will not play WebM. It does not teach a new idea. | Not built. Do not do it ahead of (a) through (e). |
