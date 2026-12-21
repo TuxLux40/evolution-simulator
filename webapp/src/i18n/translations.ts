@@ -248,6 +248,99 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       "A population bottleneck is a sharp, temporary drop in population size — from a disaster, disease, or a sudden change in environment — that can wipe out most of a population's genetic variation in one stroke, even if the survivors are just the lucky ones rather than the fittest ones. Recovery from a severe bottleneck can leave a population far less genetically diverse than before, for many generations after.",
     'topic.bottleneck.inSim':
       'If a Selection challenge is harsh enough that zero individuals pass it in a generation, this simulator treats it as a total extinction and restarts from scratch with fresh random genomes — the most extreme bottleneck possible. Watch the Survivors per generation chart for a sudden crash to zero.',
+
+    'topic.naturalSelection.realBiology':
+      'In living nature, survival is not a single score at a timer. Weather, food, disease, and other animals all play a part, and success means leaving offspring over a whole life. Here, one challenge you pick is the entire environment, and it is checked only when the generation clock runs out. That pass-or-fail rule is a choice of this program, not a law of nature.',
+    'topic.naturalSelection.misconception':
+      'A common mix-up: the creatures look like they want the safe zone. They do not. Nothing in this world has a goal or a plan. Whoever happens to meet the rule has more children, and that is only a count. People sometimes call this mistake teleology — the idea that nature is aiming at something.',
+
+    'topic.genotypePhenotype.realBiology':
+      'A real genotype is a long DNA sequence. A body, development, and the surroundings turn that sequence into what you can see and measure, the phenotype. This model skips the body. Each gene is already one wire in a tiny brain, and the color on screen is only a fingerprint of those wires so related creatures look alike. The fixed list of sensors and actions is also a program limit: real animals are not built from that menu.',
+    'topic.genotypePhenotype.misconception':
+      'Touching a wall, or pinning a neuron in the inspector, can change what a creature does for the rest of its life. That change is not written back into the genes its children inherit. Acquired tweaks during a life are not inherited (the old idea called Lamarckism). Children get a copy of the gene list from birth, plus any random copying mistakes.',
+
+    'topic.mutation.realBiology':
+      'In cells, a mutation is a change in DNA as it is copied or repaired. Most changes do nothing or cause harm; a few matter later. Real rates are usually tiny per letter, and cells repair a lot of damage. The mutation slider is a model knob so you can see the effect. It is not a measured rate from any real species.',
+    'topic.mutation.misconception':
+      'Turning the rate up does not help creatures invent what they need. A mutation is a copying accident. It has no aim toward the survival zone and no idea what would be useful. Helpful changes are the rare ones that, by chance, leave more offspring later.',
+
+    'topic.reproduction.realBiology':
+      'Sex in living nature is more than splicing two lists. It usually means finding a mate, often two sexes, and whole chromosomes being shuffled. Many living things also reproduce with no mate at all. This switch only chooses "copy one parent" or "mix two gene lists." It leaves out bodies, mating, and the cost of finding a partner.',
+    'topic.reproduction.misconception':
+      'A parent does not become a better creature by having children. Any change in how the crowd behaves shows up across generations, in which gene lists are common in the population. One individual does not decide to adapt. The child is a new individual, not a parent who upgraded itself.',
+
+    'topic.selectionPressure.realBiology':
+      'Real pressures — predators, climate, scarce food, disease — act all the time, and they change. There is no animal that is best at everything. Here, a single challenge is the whole pressure, and it is applied as a yes-or-no at the end of a fixed number of steps. Walls you add are model obstacles with the same idea: they change which paths still work. They are not a real habitat.',
+    'topic.selectionPressure.misconception':
+      'A brain that does well in a corner is not a higher step on a ladder of progress. Switch the rule and that same brain can do badly. Suited to this rule is not the same as more advanced, and there is no finish line the population is climbing toward.',
+
+    'topic.geneticDrift.realBiology':
+      'Drift is real. In a small population, chance — who is unlucky, who happens not to reproduce — changes how common genes are, even when those genes do not help or hurt. Nature has no separate drift switch. It is what is left after random sampling. You see it most clearly here when the population is small. A random kill option, if you turn it on, adds more chance on top.',
+    'topic.geneticDrift.misconception':
+      'A color that takes over the screen does not prove it was the best, and it does not create a fixed type or a new species. In a small crowd, luck can spread a gene. Similar colors mean similar gene lists are common right now. That mix can still change later. Creatures are not locked into permanent kinds.',
+
+    'topic.neuroevolution.realBiology':
+      'Many animals learn during their lives, and their brains grow and change with experience. Neuroevolution is a research method: design a network by selection, mutation, and mixing, instead of training it the way most modern AI is trained. It is not a description of how a mouse learns a maze. These creatures do not practice and get wiser inside one life. Only the inherited wiring changes, and only across generations.',
+    'topic.neuroevolution.misconception':
+      'If you pin a neuron, that creature\'s behavior can change until it dies. Its children do not inherit the pin. Brain activity during a life does not rewrite the genes. The same is true of bumping a wall: the experience stays in that life. What gets copied is the gene list, not the lesson.',
+
+    'topic.stigmergy.realBiology':
+      'Ant trails are a real case of stigmergy: a chemical left in the world changes what later ants do, and then it fades. Real trails use many chemicals, real bodies, and food. Here, pheromone is one number on a grid cell that fades on a timer. A sensor reads that number. The creatures are not smelling in the biological sense, and they are not sending each other a message.',
+    'topic.stigmergy.misconception':
+      'A trail is not a plan, and the creatures are not trying to cooperate. A mark left behind can change what a later creature does. That is the environment carrying a trace. Nobody agreed on a goal.',
+
+    'topic.kinSelection.realBiology':
+      'Kin selection is a real idea in biology: a gene that leads an animal to help relatives can spread, because relatives may carry copies of that same gene. Real kinship is shared ancestry, not a painted zone on the ground. Alarm calls and workers that do not reproduce are studied cases, not a score. This challenge simply refuses parenthood to anyone standing in the sacrifice zone. That is a rough sketch, not the living pattern.',
+    'topic.kinSelection.misconception':
+      'A creature in the sacrifice zone is not choosing to be kind, and it is not failing a test of character. It does not want anything. Whether helpful behavior spreads is a question about which gene lists are still copied in the population, over generations — not about one individual deciding to sacrifice.',
+
+    'topic.adaptation.realBiology':
+      'In nature, adaptation is a population becoming a better fit to local conditions over many generations — for example thicker fur where it stays cold. Temperature here only speeds up or slows down a step. Creatures have no body heat, no fur, and no metabolism. Cold and hot are movement modifiers so you can see an environment that is not the same everywhere. They are not a climate.',
+    'topic.adaptation.misconception':
+      'One creature does not adapt by walking into the cold and getting used to it. If the crowd later moves differently on the cold side, that is because different gene lists left more offspring across generations. Adaptation is a population story. It is not an individual deciding to change.',
+
+    'topic.bottleneck.realBiology':
+      'A bottleneck in nature is a sharp drop in numbers, from a disaster, a disease, or a new danger. Survivors are often lucky rather than a chosen elite, and the gene pool can stay narrow long after the numbers recover. Nature does not delete the world and roll new random DNA when the count hits zero. A real extinction is the end of that lineage. The restart you see here is a rule of this program so there is still something to watch when nobody is left.',
+    'topic.bottleneck.misconception':
+      'The fresh creatures after a restart are not the next step up a ladder, and they are not a more advanced kind. They are a new random draw. Dying out did not promote anyone. The model keeps going because the program says so, not because nature replaces an extinct population with a better one.',
+
+    'learn.realBiologyLabel': 'Real biology vs. this model',
+    'learn.misconceptionLabel': 'Common misconception',
+    'learn.sourcesLabel': 'Sources',
+    'learn.sourcesNote': 'The words in this panel were written for this app. The links are for checking the ideas. Nothing here is copied from those pages.',
+    'learn.sourceNewTab': 'opens in a new tab',
+    'learn.source.kattmann': 'Kattmann: didactic reconstruction',
+    'learn.source.evoprime': 'IPN project EvoPrime',
+    'learn.source.spektrum': 'Spektrum encyclopedia: Evolution',
+    'learn.source.campbell': 'Campbell Biology, 12th updated German edition (Pearson 2025)',
+    'learn.source.storch': 'Storch, Welsch, and Wink: Evolutionary Biology, 3rd ed. (Springer 2013)',
+    'learn.source.serlo': 'Serlo: evolutionary biology',
+
+    'hint.regionLabel': "What's happening?",
+    'hint.openTopic': 'Read about {topic}',
+    'hint.dismiss': 'Dismiss',
+    'hint.mute': 'Pause hints',
+    'hint.unmute': 'Show hints again',
+    'hint.toggleOn': 'Hints on',
+    'hint.toggleOff': 'Hints off',
+    'hint.generationSelection':
+      'A generation just ended: {survivors} of {population} creatures ({pct}%) met the survival rule and became parents. Nobody picked a winner — the rule only counted who qualified.',
+    'hint.bottleneck':
+      'Far fewer creatures made it this time: {survivors} of {population} ({pct}%). A drop that sharp is a population bottleneck — most gene variants disappeared with the ones who left no offspring.',
+    'hint.extinctionRestart':
+      'Nobody met the survival rule, so this world started over with brand-new random genomes. That restart is a rule of the program, not what nature does when a count hits zero.',
+    'hint.ruleChallenge':
+      'You changed the survival rule. What counted as good enough a moment ago may not count now — watch who still gets to have offspring.',
+    'hint.ruleMutation':
+      'You changed how often a gene is copied with a random mistake. That only affects children born from now on, not the creatures already on screen.',
+    'hint.ruleReproduction':
+      'You switched how children are made: a copy of one parent, or a mix of two. Creatures already alive keep the genes they have.',
+    'hint.ruleTerrain':
+      'You changed the temperature of the ground. Cold slows a step and heat speeds it up — a stand-in for an easier or harder place, not a real climate.',
+    'hint.ruleBarrier':
+      'You changed the walls. They block movement, so the path that still satisfies the survival rule just changed. The walls are a model obstacle, not a habitat.',
+    'hint.geneticConvergence':
+      'Many creatures now share almost the same color, so their genes have become very similar. That happened across generations in the population, not because each one decided to match the others.',
   },
 
   de: {
@@ -491,5 +584,98 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       'Ein Populationsengpass ist ein scharfer, vorübergehender Einbruch der Populationsgröße — durch eine Katastrophe, eine Krankheit oder einen plötzlichen Umweltwandel —, der einen Großteil der genetischen Variation einer Population auf einen Schlag auslöschen kann, selbst wenn die Überlebenden nur Glückspilze und nicht die am besten Angepassten sind. Die Erholung von einem schweren Engpass kann eine Population noch viele Generationen lang deutlich weniger genetisch vielfältig hinterlassen als zuvor.',
     'topic.bottleneck.inSim':
       'Ist eine Selektionsherausforderung so hart, dass in einer Generation null Individuen sie bestehen, behandelt dieser Simulator das als vollständiges Aussterben und startet mit frischen, zufälligen Genomen neu — der extremstmögliche Engpass. Achte im Diagramm „Überlebende pro Generation“ auf einen plötzlichen Absturz auf null.',
+
+    'topic.naturalSelection.realBiology':
+      'In der lebendigen Natur gibt es keine einzelne Punktzahl zum Timer-Ende. Wetter, Nahrung, Krankheit und andere Tiere wirken zusammen, und Erfolg heißt, über ein ganzes Leben Nachkommen zu hinterlassen. Hier ist die Herausforderung, die du wählst, die ganze Umwelt, und sie wird nur geprüft, wenn die Uhr der Generation abläuft. Diese Bestehen-oder-nicht-Regel ist eine Entscheidung dieses Programms, kein Naturgesetz.',
+    'topic.naturalSelection.misconception':
+      'Ein häufiger Denkfehler: Die Kreaturen sehen so aus, als wollten sie in die sichere Zone. Das wollen sie nicht. Nichts in dieser Welt hat ein Ziel oder einen Plan. Wer die Regel zufällig erfüllt, bekommt mehr Kinder, und das ist nur eine Zählung. Diesen Irrtum nennt man manchmal Teleologie — die Vorstellung, die Natur steuere auf etwas zu.',
+
+    'topic.genotypePhenotype.realBiology':
+      'Ein echter Genotyp ist eine lange DNA-Sequenz. Körper, Entwicklung und Umgebung machen daraus das, was man sehen und messen kann, den Phänotyp. Dieses Modell überspringt den Körper. Jedes Gen ist hier schon eine Leitung in einem winzigen Gehirn, und die Farbe auf dem Bildschirm ist nur ein Fingerabdruck dieser Leitungen, damit verwandte Kreaturen ähnlich aussehen. Die feste Liste von Sensoren und Aktionen ist ebenfalls eine Programmgrenze: echte Tiere entstehen nicht aus diesem Menü.',
+    'topic.genotypePhenotype.misconception':
+      'Eine Wand zu berühren oder im Inspektor ein Neuron festzuhalten kann ändern, was eine Kreatur für den Rest ihres Lebens tut. Diese Änderung wird nicht in die Gene zurückgeschrieben, die ihre Kinder erben. Was im Leben dazukommt, wird nicht vererbt (die alte Idee namens Lamarckismus). Kinder bekommen eine Kopie der Genliste von der Geburt an, plus zufällige Kopierfehler.',
+
+    'topic.mutation.realBiology':
+      'In Zellen ist eine Mutation eine Veränderung der DNA beim Kopieren oder Reparieren. Die meisten Änderungen tun nichts oder schaden; wenige wirken sich später aus. Echte Raten sind meist winzig pro Buchstabe, und Zellen reparieren viel. Der Mutationsregler ist ein Modellknopf, damit man die Wirkung sehen kann. Er ist keine gemessene Rate aus einer echten Art.',
+    'topic.mutation.misconception':
+      'Den Regler hochzudrehen hilft den Kreaturen nicht, das zu erfinden, was sie brauchen. Eine Mutation ist ein Kopierunfall. Sie hat kein Ziel in Richtung der Überlebenszone und keine Ahnung, was nützlich wäre. Hilfreiche Änderungen sind die seltenen, die später zufällig mehr Nachkommen hinterlassen.',
+
+    'topic.reproduction.realBiology':
+      'Sex in der lebendigen Natur ist mehr als das Zusammenfügen zweier Listen. Meist gehört dazu, einen Partner zu finden, oft zwei Geschlechter, und ganze Chromosomen werden neu gemischt. Viele Lebewesen pflanzen sich auch ganz ohne Partner fort. Dieser Schalter wählt nur „ein Elternteil kopieren“ oder „zwei Genlisten mischen“. Körper, Paarung und die Mühe, einen Partner zu finden, fehlen.',
+    'topic.reproduction.misconception':
+      'Ein Elternteil wird nicht zu einer besseren Kreatur, nur weil es Kinder hat. Eine Änderung im Verhalten der Menge zeigt sich über Generationen daran, welche Genlisten in der Population häufig sind. Ein einzelnes Individuum beschließt nicht, sich anzupassen. Das Kind ist ein neues Individuum, kein Elternteil, das sich selbst verbessert hat.',
+
+    'topic.selectionPressure.realBiology':
+      'Echter Druck — Fressfeinde, Klima, knappe Nahrung, Krankheit — wirkt die ganze Zeit und verändert sich. Es gibt kein Tier, das in allem das beste ist. Hier ist eine einzelne Herausforderung der ganze Druck, und sie gilt als Ja oder Nein am Ende einer festen Schrittzahl. Wände, die du hinzufügst, sind Modellhindernisse mit derselben Idee: sie ändern, welche Wege noch funktionieren. Sie sind kein echter Lebensraum.',
+    'topic.selectionPressure.misconception':
+      'Ein Gehirn, das in einer Ecke gut zurechtkommt, steht nicht höher auf einer Leiter des Fortschritts. Wechsle die Regel, und dasselbe Gehirn kann schlecht abschneiden. „Passt zu dieser Regel“ ist nicht dasselbe wie weiter entwickelt, und es gibt keine Ziellinie, auf die die Population zusteuert.',
+
+    'topic.geneticDrift.realBiology':
+      'Drift ist echt. In einer kleinen Population verändert der Zufall — wer Pech hat, wer sich gerade nicht fortpflanzt — wie häufig Gene sind, auch wenn diese Gene weder helfen noch schaden. Die Natur hat keinen eigenen Drift-Schalter. Drift ist das, was nach einer Zufallsstichprobe übrig bleibt. Hier sieht man sie am deutlichsten, wenn die Population klein ist. Die Option für zufälliges Töten, falls du sie einschaltest, legt noch mehr Zufall obendrauf.',
+    'topic.geneticDrift.misconception':
+      'Eine Farbe, die den Bildschirm übernimmt, beweist nicht, dass sie die beste war, und sie erzeugt keinen festen Typ und keine neue Art. In einer kleinen Menge kann Glück ein Gen verbreiten. Ähnliche Farben bedeuten, dass ähnliche Genlisten gerade häufig sind. Diese Mischung kann sich später noch ändern. Die Kreaturen sind nicht in dauerhafte Arten eingeschlossen.',
+
+    'topic.neuroevolution.realBiology':
+      'Viele Tiere lernen in ihrem Leben, und ihre Gehirne wachsen und verändern sich mit Erfahrung. Neuroevolution ist eine Forschungsmethode: ein Netz durch Selektion, Mutation und Mischen entwerfen, statt es so zu trainieren, wie die meiste moderne KI trainiert wird. Sie beschreibt nicht, wie eine Maus ein Labyrinth lernt. Diese Kreaturen üben nicht und werden innerhalb eines Lebens nicht klüger. Nur die vererbte Verdrahtung ändert sich, und nur über Generationen.',
+    'topic.neuroevolution.misconception':
+      'Wenn du ein Neuron festhältst, kann sich das Verhalten dieser Kreatur ändern, bis sie stirbt. Ihre Kinder erben das Festhalten nicht. Aktivität im Gehirn während des Lebens schreibt die Gene nicht um. Dasselbe gilt für das Anstoßen an eine Wand: die Erfahrung bleibt in diesem Leben. Kopiert wird die Genliste, nicht die Lektion.',
+
+    'topic.stigmergy.realBiology':
+      'Ameisenstraßen sind ein echter Fall von Stigmergie: ein Stoff, der in der Welt liegen bleibt, ändert, was spätere Ameisen tun, und dann verblasst er. Echte Spuren nutzen viele Stoffe, echte Körper und Nahrung. Hier ist „Pheromon“ eine Zahl auf einem Feldraster, die mit einem Timer verblasst. Ein Sensor liest diese Zahl. Die Kreaturen riechen nicht im biologischen Sinn, und sie schicken einander keine Nachricht.',
+    'topic.stigmergy.misconception':
+      'Eine Spur ist kein Plan, und die Kreaturen versuchen nicht, zusammenzuarbeiten. Eine hinterlassene Markierung kann ändern, was eine spätere Kreatur tut. Das ist die Umgebung, die eine Spur trägt. Niemand hat sich auf ein Ziel geeinigt.',
+
+    'topic.kinSelection.realBiology':
+      'Verwandtenselektion ist eine echte Idee in der Biologie: ein Gen, das ein Tier dazu bringt, Verwandten zu helfen, kann sich verbreiten, weil Verwandte Kopien desselben Gens tragen können. Echte Verwandtschaft ist gemeinsame Abstammung, keine aufgemalte Zone auf dem Boden. Warnrufe und Arbeiterinnen und Arbeiter, die sich nicht fortpflanzen, sind untersuchte Fälle, keine Punktzahl. Diese Herausforderung verweigert einfach jedem die Elternschaft, der in der Opferzone steht. Das ist eine grobe Skizze, nicht das lebendige Muster.',
+    'topic.kinSelection.misconception':
+      'Eine Kreatur in der Opferzone entscheidet sich nicht, nett zu sein, und sie besteht auch keinen Charaktertest. Sie will nichts. Ob sich hilfreiches Verhalten verbreitet, ist eine Frage, welche Genlisten in der Population über Generationen noch kopiert werden — nicht, ob ein Individuum sich zum Opfer entschließt.',
+
+    'topic.adaptation.realBiology':
+      'In der Natur ist Anpassung eine Population, die über viele Generationen besser zu den örtlichen Bedingungen passt — zum Beispiel dichteres Fell, wo es kalt bleibt. Temperatur ändert hier nur, ob ein Schritt schneller oder langsamer ist. Die Kreaturen haben keine Körperwärme, kein Fell und keinen Stoffwechsel. Kalt und heiß sind Bewegungsmultiplikatoren, damit man eine Umwelt sieht, die nicht überall gleich ist. Sie sind kein Klima.',
+    'topic.adaptation.misconception':
+      'Eine einzelne Kreatur passt sich nicht an, indem sie in die Kälte läuft und sich daran gewöhnt. Wenn sich die Menge später auf der kalten Seite anders bewegt, dann weil andere Genlisten über Generationen mehr Nachkommen hinterlassen haben. Anpassung ist eine Geschichte der Population. Es ist nicht ein Individuum, das beschließt, sich zu ändern.',
+
+    'topic.bottleneck.realBiology':
+      'Ein Engpass in der Natur ist ein scharfer Einbruch der Anzahl, durch eine Katastrophe, eine Krankheit oder eine neue Gefahr. Überlebende haben oft Glück und sind keine ausgewählte Elite, und der Genpool kann noch lange eng bleiben, nachdem die Anzahl sich erholt hat. Die Natur löscht die Welt nicht und würfelt keine neue Zufalls-DNA, wenn die Zahl auf null fällt. Ein echtes Aussterben ist das Ende dieser Abstammungslinie. Der Neustart, den du hier siehst, ist eine Regel dieses Programms, damit noch etwas zu sehen bleibt, wenn niemand übrig ist.',
+    'topic.bottleneck.misconception':
+      'Die frischen Kreaturen nach einem Neustart sind nicht die nächste Stufe auf einer Leiter, und sie sind keine höher entwickelte Art. Sie sind eine neue Zufallsziehung. Das Aussterben hat niemanden befördert. Das Modell läuft weiter, weil das Programm das so vorsieht, nicht weil die Natur eine ausgestorbene Population durch eine bessere ersetzt.',
+
+    'learn.realBiologyLabel': 'Echte Biologie vs. dieses Modell',
+    'learn.misconceptionLabel': 'Häufiger Denkfehler',
+    'learn.sourcesLabel': 'Quellen',
+    'learn.sourcesNote': 'Die Texte in diesem Fenster sind für diese App geschrieben. Die Links sind zum Nachprüfen der Ideen. Nichts davon ist von diesen Seiten kopiert.',
+    'learn.sourceNewTab': 'öffnet in einem neuen Tab',
+    'learn.source.kattmann': 'Kattmann: Didaktische Rekonstruktion',
+    'learn.source.evoprime': 'IPN-Projekt EvoPrime',
+    'learn.source.spektrum': 'Spektrum-Lexikon der Biologie: Evolution',
+    'learn.source.campbell': 'Campbell Biologie, 12. aktualisierte Auflage (Pearson 2025)',
+    'learn.source.storch': 'Storch, Welsch und Wink: Evolutionsbiologie, 3. Auflage (Springer 2013)',
+    'learn.source.serlo': 'Serlo: Evolutionsbiologie',
+
+    'hint.regionLabel': 'Was passiert gerade?',
+    'hint.openTopic': 'Mehr zu: {topic}',
+    'hint.dismiss': 'Schließen',
+    'hint.mute': 'Hinweise pausieren',
+    'hint.unmute': 'Hinweise wieder zeigen',
+    'hint.toggleOn': 'Hinweise an',
+    'hint.toggleOff': 'Hinweise aus',
+    'hint.generationSelection':
+      'Eine Generation ist gerade zu Ende: {survivors} von {population} Kreaturen ({pct} %) haben die Überlebensregel erfüllt und sind Eltern geworden. Niemand hat einen Sieger ausgesucht — die Regel hat nur gezählt, wer sie erfüllt hat.',
+    'hint.bottleneck':
+      'Diesmal haben es viel weniger geschafft: {survivors} von {population} ({pct} %). Ein so scharfer Einbruch ist ein Populationsengpass — die meisten Genvarianten sind mit denen verschwunden, die keine Nachkommen hatten.',
+    'hint.extinctionRestart':
+      'Niemand hat die Überlebensregel erfüllt, also hat diese Welt mit ganz neuen Zufallsgenomen von vorn angefangen. Dieser Neustart ist eine Regel des Programms, nicht das, was die Natur tut, wenn eine Zahl auf null fällt.',
+    'hint.ruleChallenge':
+      'Du hast die Überlebensregel geändert. Was eben noch als gut genug galt, zählt jetzt vielleicht nicht mehr — schau, wer noch Nachkommen bekommt.',
+    'hint.ruleMutation':
+      'Du hast geändert, wie oft ein Gen mit einem zufälligen Fehler kopiert wird. Das betrifft nur Kinder, die ab jetzt geboren werden, nicht die Kreaturen, die schon auf dem Bildschirm sind.',
+    'hint.ruleReproduction':
+      'Du hast umgestellt, wie Kinder entstehen: eine Kopie von einem Elternteil oder eine Mischung aus zwei. Kreaturen, die schon leben, behalten die Gene, die sie haben.',
+    'hint.ruleTerrain':
+      'Du hast die Temperatur des Bodens geändert. Kälte verlangsamt einen Schritt, Hitze beschleunigt ihn — ein Ersatz für einen leichteren oder schwereren Ort, kein echtes Klima.',
+    'hint.ruleBarrier':
+      'Du hast die Wände geändert. Sie blockieren Bewegung, also hat sich der Weg geändert, der die Überlebensregel noch erfüllt. Die Wände sind ein Modellhindernis, kein Lebensraum.',
+    'hint.geneticConvergence':
+      'Viele Kreaturen haben jetzt fast dieselbe Farbe, ihre Gene sind also sehr ähnlich geworden. Das ist über Generationen in der Population passiert, nicht weil jede einzelne beschlossen hat, den anderen zu gleichen.',
   },
 };
