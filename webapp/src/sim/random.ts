@@ -8,6 +8,11 @@ export class Rng {
     this.state = seed >>> 0;
   }
 
+  /** Current mulberry32 state. `new Rng(state)` continues the same stream. */
+  getState(): number {
+    return this.state >>> 0;
+  }
+
   /** Returns a uint32 in [0, 0xffffffff]. */
   nextUint32(): number {
     this.state |= 0;

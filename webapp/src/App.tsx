@@ -10,11 +10,17 @@ import { ControlPanel, type GpuStatus } from './ui/ControlPanel';
 import { StatsPanel } from './ui/StatsPanel';
 import { CreatureInspector } from './ui/CreatureInspector';
 import { LearnPanel } from './ui/LearnPanel';
-import { exportConfigJSON, exportStatsCSV, exportCanvasPNG, CanvasVideoRecorder } from './export/exporters';
+import { exportConfigJSON, exportStatsCSV, exportCanvasPNG, CanvasVideoRecorder, downloadJson } from './export/exporters';
 import { useTheme, type ThemeMode } from './theme/ThemeContext';
 import { useI18n, LANGUAGES } from './i18n/I18nContext';
 import type { Language } from './i18n/translations';
 import type { TopicKey } from './content/topics';
+import { ObservationJournal } from './ui/ObservationJournal';
+import { buildJournalContext } from './journal/journal';
+import { browserStore, type StorageProblem } from './persist/keyValue';
+import { readQuickSlot, readSlotIndex, writeQuickSlot, type SlotMeta } from './persist/runSlots';
+import { parseRunSnapshot, RUN_SNAPSHOT_ERROR_KEYS, type RunSnapshot, type RunSnapshotErrorCode } from './sim/runSnapshot';
+import type { RunNotice } from './ui/ControlPanel';
 
 function App() {
   const [engine] = useState(() => new SimulationEngine(DEFAULT_PARAMS, new CpuFeedForwardBackend()));
@@ -34,6 +40,8 @@ function App() {
   const [followUid, setFollowUid] = useState<number | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [learnTopic, setLearnTopic] = useState<TopicKey | null | undefined>(undefined); // undefined = closed
+  const [slots, setSlots] = useState<Array<SlotMeta | null>>(() => readSlotIndex(browserStore()));
+  const [runNotice, setRunNotice] = useState<RunNotice | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +131,95 @@ function App() {
 
   const openLearn = (topic: TopicKey) => setLearnTopic(topic);
 
+  const loadSnapshot = async (snapshot: RunSnapshot): Promise<RunNotice> => {
+    const requested = snapshot.params.computeBackend;
+    let restored: Awaited<ReturnType<SimulationEngine['restoreRunSnapshot']>>;
+    try {
+      restored = await engine.restoreRunSnapshot(snapshot);
+    } catch (err) {
+      console.error(err);
+      const notice: RunNotice = { tone: 'error', key: 'run.error.unexpected' };
+      setRunNotice(notice);
+      return notice;
+    }
+    if (!restored.ok) {
+      const notice: RunNotice = { tone: 'error', key: RUN_SNAPSHOT_ERROR_KEYS[restored.code] };
+      setRunNotice(notice);
+      return notice;
+    }
+    setParams({ ...engine.params });
+    if (requested === 'gpu' && engine.params.computeBackend !== 'gpu' && gpuStatus === 'available') {
+      await handleBackendChange('gpu');
+    } else if (requested === 'cpu' && engine.params.computeBackend === 'gpu') {
+      await handleBackendChange('cpu');
+    }
+    setResetToken((token) => token + 1);
+    clearSelection();
+    const notice: RunNotice =
+      requested === 'gpu' && gpuStatus !== 'available'
+        ? { tone: 'warn', key: 'run.gpuFallback' }
+        : { tone: 'ok', key: 'run.loaded', vars: { generation: snapshot.generation } };
+    setRunNotice(notice);
+    return notice;
+  };
+
+  const handleSaveRunFile = async () => {
+    const snapshot = await engine.captureRunSnapshot();
+    downloadJson(`evolution-sim-run-gen${snapshot.generation}`, snapshot);
+    setRunNotice({ tone: 'ok', key: 'run.savedFile' });
+  };
+
+  const handleLoadRunFile = async (file: File) => {
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setRunNotice({ tone: 'error', key: 'run.error.notJson' });
+      return;
+    }
+    const parsed = parseRunSnapshot(text);
+    if (!parsed.ok) {
+      setRunNotice({ tone: 'error', key: RUN_SNAPSHOT_ERROR_KEYS[parsed.code] });
+      return;
+    }
+    await loadSnapshot(parsed.snapshot);
+  };
+
+  const handleSaveSlot = async (slot: number) => {
+    const snapshot = await engine.captureRunSnapshot();
+    const wrote = writeQuickSlot(browserStore(), slot, snapshot);
+    if (!wrote.ok) {
+      setRunNotice({ tone: 'error', key: slotProblemKey(wrote.code) });
+      return;
+    }
+    setSlots(readSlotIndex(browserStore()));
+    setRunNotice({ tone: 'ok', key: 'run.savedSlot', vars: { n: slot } });
+  };
+
+  const handleLoadSlot = async (slot: number) => {
+    const read = readQuickSlot(browserStore(), slot);
+    setSlots(readSlotIndex(browserStore()));
+    if (!read.ok) {
+      setRunNotice({ tone: 'error', key: slotProblemKey(read.code) });
+      return;
+    }
+    await loadSnapshot(read.snapshot);
+  };
+
+  const handleCaptureForJournal = async () => {
+    const snapshot = await engine.captureRunSnapshot();
+    const context = buildJournalContext({
+      now: new Date().toISOString(),
+      params: snapshot.params,
+      generation: snapshot.generation,
+      simStep: snapshot.simStep,
+      lastSurvivorCount: snapshot.lastSurvivorCount,
+      aliveCount: snapshot.individuals.reduce((count, indiv) => count + (indiv.alive ? 1 : 0), 0),
+      hasCompletedGeneration: snapshot.survivorHistory.length > 0,
+    });
+    return { snapshot, context };
+  };
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -171,6 +268,13 @@ function App() {
           isRecording={isRecording}
           onToggleRecording={handleToggleRecording}
           onOpenLearn={openLearn}
+          leading={<ObservationJournal onCapture={handleCaptureForJournal} onApplySettings={handleApplyStructural} onRestoreRun={loadSnapshot} />}
+          onSaveRunFile={() => void handleSaveRunFile()}
+          onLoadRunFile={(file) => void handleLoadRunFile(file)}
+          onSaveSlot={(slot) => void handleSaveSlot(slot)}
+          onLoadSlot={(slot) => void handleLoadSlot(slot)}
+          slots={slots}
+          runNotice={runNotice}
         />
         <main className="canvas-area">
           <WorldCanvas
@@ -220,6 +324,32 @@ function App() {
       {learnTopic !== undefined && <LearnPanel initialTopic={learnTopic} onClose={() => setLearnTopic(undefined)} />}
     </div>
   );
+}
+
+function slotProblemKey(code: RunSnapshotErrorCode | 'missing' | StorageProblem): string {
+  switch (code) {
+    case 'missing':
+      return 'run.slotMissing';
+    case 'quota':
+      return 'run.quota';
+    case 'unavailable':
+      return 'run.storageUnavailable';
+    case 'not-json':
+    case 'not-object':
+    case 'bad-schema':
+    case 'unsupported-version':
+    case 'bad-params':
+    case 'bad-clock':
+    case 'bad-rng':
+    case 'bad-layout':
+    case 'bad-individuals':
+    case 'bad-lineage':
+      return RUN_SNAPSHOT_ERROR_KEYS[code];
+    default: {
+      const unexpected: never = code;
+      return unexpected;
+    }
+  }
 }
 
 export default App;

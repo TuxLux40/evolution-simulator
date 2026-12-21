@@ -34,6 +34,7 @@ import type { Indiv } from './individual';
 import type { SimWorld } from './world';
 import type { FeedForwardBackend } from './backend';
 import { CpuFeedForwardBackend } from './backend';
+import { validateRunSnapshot, type RunSnapshot, type RunSnapshotResult, RUN_SNAPSHOT_SCHEMA, RUN_SNAPSHOT_VERSION } from './runSnapshot';
 
 export interface RenderIndiv {
   uid: number;
@@ -280,6 +281,159 @@ export class SimulationEngine {
   /** Applies params that don't require a full reset (most behavioral knobs). */
   updateParams(patch: Partial<SimParams>): void {
     Object.assign(this.params, patch);
+  }
+
+  /**
+   * A copy of the world as it is between steps, safe to turn into a JSON file.
+   * Queued so it never reads a step that is half finished.
+   */
+  captureRunSnapshot(savedAt?: string): Promise<RunSnapshot> {
+    const stamp = savedAt ?? new Date().toISOString();
+    return this.enqueue(async () => this.buildRunSnapshot(stamp));
+  }
+
+  /**
+   * Replaces the world with a validated snapshot and asks the active backend
+   * to rebuild. CPU reads each creature's net directly. The GPU backend
+   * rebuilds its buffers from those same nets, including pinned neurons, so
+   * the two stay on the same creatures. A file that does not validate leaves
+   * the running world alone.
+   */
+  restoreRunSnapshot(snapshot: RunSnapshot): Promise<RunSnapshotResult> {
+    return this.enqueue(async () => {
+      const validated = validateRunSnapshot(snapshot);
+      if (!validated.ok) return validated;
+      this.applyRunSnapshot(validated.snapshot);
+      await this.beginPrepare();
+      return validated;
+    });
+  }
+
+  private buildRunSnapshot(savedAt: string): RunSnapshot {
+    const individuals: RunSnapshot['individuals'] = [];
+    for (let index = 1; index <= this.params.population; index++) {
+      const indiv = this.individuals[index];
+      individuals.push({
+        alive: indiv.alive,
+        index: indiv.index,
+        uid: indiv.uid,
+        generation: indiv.generation,
+        parentUids: indiv.parentUids ? [indiv.parentUids[0], indiv.parentUids[1]] : null,
+        loc: { x: indiv.loc.x, y: indiv.loc.y },
+        birthLoc: { x: indiv.birthLoc.x, y: indiv.birthLoc.y },
+        age: indiv.age,
+        genome: indiv.genome.map((gene) => ({ ...gene })),
+        neurons: indiv.nnet.neurons.map((neuron) => ({ output: neuron.output, driven: neuron.driven, pinned: neuron.pinned })),
+        responsiveness: indiv.responsiveness,
+        oscPeriod: indiv.oscPeriod,
+        longProbeDist: indiv.longProbeDist,
+        lastMoveDir: indiv.lastMoveDir,
+        challengeBits: indiv.challengeBits,
+      });
+    }
+
+    const lineage: RunSnapshot['lineage'] = [];
+    for (const uid of this.lineageOrder) {
+      const rec = this.lineageLog.get(uid);
+      if (!rec) continue;
+      lineage.push({
+        uid: rec.uid,
+        generation: rec.generation,
+        parentUids: rec.parentUids ? [rec.parentUids[0], rec.parentUids[1]] : null,
+        genomeLength: rec.genomeLength,
+        colorHash: rec.colorHash,
+      });
+    }
+
+    return {
+      schema: RUN_SNAPSHOT_SCHEMA,
+      version: RUN_SNAPSHOT_VERSION,
+      savedAt,
+      params: { ...this.params },
+      generation: this.generation,
+      simStep: this.simStep,
+      lastSurvivorCount: this.lastSurvivorCount,
+      survivorHistory: this.survivorHistory.slice(),
+      nextUid: this.nextUid,
+      rngState: this.rng.getState(),
+      killRngState: this.killRng.getState(),
+      barriers: this.grid.barrierLocations.map((loc) => ({ x: loc.x, y: loc.y })),
+      barrierCenters: this.grid.barrierCenters.map((loc) => ({ x: loc.x, y: loc.y })),
+      terrain: this.grid.terrainLocations.map((cell) => ({ x: cell.x, y: cell.y, speed: cell.speed })),
+      signals: this.signals.sparseCells(),
+      individuals,
+      lineage,
+    };
+  }
+
+  private applyRunSnapshot(snapshot: RunSnapshot): void {
+    // Keep whichever calculator is already running. The file remembers the
+    // one that was active, and the app can switch after the creatures are back.
+    this.params = { ...snapshot.params, computeBackend: this.backend.kind };
+    this.grid = new Grid(snapshot.params.sizeX, snapshot.params.sizeY);
+    this.signals = new Signals(snapshot.params.sizeX, snapshot.params.sizeY);
+    this.grid.installSavedLayout(snapshot.barriers, snapshot.barrierCenters, snapshot.terrain);
+    this.signals.installSparse(snapshot.signals);
+    this.individuals = new Array(snapshot.params.population + 1);
+    this.uidToIndex.clear();
+    this.rng = new Rng(snapshot.rngState);
+    this.killRng = new Rng(snapshot.killRngState);
+    this.generation = snapshot.generation;
+    this.simStep = snapshot.simStep;
+    this.survivorHistory = snapshot.survivorHistory.slice();
+    this.lastSurvivorCount = snapshot.lastSurvivorCount;
+    this.nextUid = snapshot.nextUid;
+    this.lineageLog.clear();
+    this.lineageOrder = [];
+    for (const rec of snapshot.lineage) {
+      this.lineageLog.set(rec.uid, {
+        uid: rec.uid,
+        generation: rec.generation,
+        parentUids: rec.parentUids ? [rec.parentUids[0], rec.parentUids[1]] : null,
+        genomeLength: rec.genomeLength,
+        colorHash: rec.colorHash,
+      });
+      this.lineageOrder.push(rec.uid);
+    }
+
+    for (const saved of snapshot.individuals) {
+      const genome = saved.genome.map((gene) => ({ ...gene }));
+      const nnet = createWiringFromGenome(genome, this.params);
+      for (let i = 0; i < nnet.neurons.length; i++) {
+        nnet.neurons[i].output = saved.neurons[i].output;
+        nnet.neurons[i].pinned = saved.neurons[i].pinned;
+      }
+      const indiv: Indiv = {
+        alive: saved.alive,
+        index: saved.index,
+        uid: saved.uid,
+        generation: saved.generation,
+        parentUids: saved.parentUids ? [saved.parentUids[0], saved.parentUids[1]] : null,
+        loc: { x: saved.loc.x, y: saved.loc.y },
+        birthLoc: { x: saved.birthLoc.x, y: saved.birthLoc.y },
+        age: saved.age,
+        genome,
+        nnet,
+        responsiveness: saved.responsiveness,
+        oscPeriod: saved.oscPeriod,
+        longProbeDist: saved.longProbeDist,
+        lastMoveDir: saved.lastMoveDir,
+        challengeBits: saved.challengeBits,
+      };
+      this.individuals[saved.index] = indiv;
+      this.uidToIndex.set(saved.uid, saved.index);
+      if (indiv.alive) this.grid.set(indiv.loc, indiv.index);
+    }
+
+    this.world.grid = this.grid;
+    this.world.signals = this.signals;
+    this.world.individuals = this.individuals;
+    this.world.params = this.params;
+    this.world.rng = this.rng;
+    this.world.killRng = this.killRng;
+    this.world.simStep = this.simStep;
+    this.world.deathQueue = [];
+    this.world.moveQueue = [];
   }
 
   private endGeneration(): void {
