@@ -86,6 +86,11 @@ npm test         # determinism and CPU vs GPU-logic checks
   a guess, something to watch, and a hidden explanation. Skip any of them.
   Nothing is required, and nothing waits on another card. On the controls,
   "challenge" means the survival rule.
+- **Layouts for phones, foldables, and desktops.** Cover-sized screens keep
+  the world visible and open Controls, Stats, Journal, Experiments, Learn,
+  and the Creature Inspector as sheets. Unfolded near-square screens keep
+  the canvas beside one scrollable pane. Desktop stays the three-column
+  layout. Folding or unfolding resizes the canvas without resetting the run.
 - **Dark/light mode**, defaulting to your OS preference with a manual
   override (persisted), and a **language switcher** (English/German, also
   persisted) covering the full UI and the Learn content. (Not translated:

@@ -29,9 +29,10 @@ interface ObservationJournalProps {
   onCapture: () => Promise<{ snapshot: RunSnapshot; context: JournalEntry['context'] }>;
   onApplySettings: (params: Omit<SimParams, 'computeBackend'>) => void;
   onRestoreRun: (snapshot: RunSnapshot) => Promise<RunNotice>;
+  defaultOpen?: boolean;
 }
 
-export function ObservationJournal({ onCapture, onApplySettings, onRestoreRun }: ObservationJournalProps) {
+export function ObservationJournal({ onCapture, onApplySettings, onRestoreRun, defaultOpen = false }: ObservationJournalProps) {
   const { t, language } = useI18n();
   const [entries, setEntries] = useState<JournalEntry[]>(() => loadJournal(browserStore()).entries);
   const [storageProblem, setStorageProblem] = useState(() => loadJournal(browserStore()).problem);
@@ -162,7 +163,7 @@ export function ObservationJournal({ onCapture, onApplySettings, onRestoreRun }:
   const storageKey = storageProblem === 'corrupt' ? 'journal.storageCorrupt' : storageProblem === 'unavailable' || storageProblem === 'quota' ? 'journal.storageUnavailable' : null;
 
   return (
-    <details className="journal">
+    <details className="journal" {...(defaultOpen ? { open: true } : {})}>
       <summary>{t('journal.summary')}</summary>
       <div className="journal-body">
         <p className="hint" id="journal-intro">

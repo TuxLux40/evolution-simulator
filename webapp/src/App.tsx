@@ -11,6 +11,11 @@ import { StatsPanel } from './ui/StatsPanel';
 import { CreatureInspector } from './ui/CreatureInspector';
 import { LearnPanel } from './ui/LearnPanel';
 import { EventHint } from './ui/EventHint';
+import { ExperimentCards } from './ui/ExperimentCards';
+import { TransportBar } from './ui/TransportBar';
+import { CompactPaneTabs } from './ui/CompactPaneTabs';
+import { compactPaneAfterCreatureSelect, compactPaneForLayout, showsCompactChrome, type CompactPane } from './layout/layoutMode';
+import { useLayoutMode } from './layout/useLayoutMode';
 import { useEventHints } from './learn/useEventHints';
 import { exportConfigJSON, exportStatsCSV, exportCanvasPNG, CanvasVideoRecorder, downloadJson } from './export/exporters';
 import { useTheme, type ThemeMode } from './theme/ThemeContext';
@@ -45,6 +50,11 @@ function App() {
   const [slots, setSlots] = useState<Array<SlotMeta | null>>(() => readSlotIndex(browserStore()));
   const [runNotice, setRunNotice] = useState<RunNotice | null>(null);
   const hints = useEventHints(stats, resetToken);
+  const layoutMode = useLayoutMode();
+  const compactChrome = showsCompactChrome(layoutMode);
+  const [compactPane, setCompactPane] = useState<CompactPane>('world');
+  const activePane = compactPaneForLayout(layoutMode, compactPane);
+  const lastCompactPaneRef = useRef<CompactPane>('world');
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +76,7 @@ function App() {
   const clearSelection = () => {
     setSelectedUid(null);
     setFollowUid(null);
+    setCompactPane((pane) => (pane === 'inspector' ? compactPaneForLayout(layoutMode, lastCompactPaneRef.current) : pane));
   };
 
   const handleApplyStructural = (patch: Partial<SimParams>) => {
@@ -102,7 +113,17 @@ function App() {
 
   const handleSelectCreature = (uid: number | null) => {
     setSelectedUid(uid);
-    if (uid === null) setFollowUid(null);
+    if (uid === null) {
+      setFollowUid(null);
+      setCompactPane((pane) => (pane === 'inspector' ? compactPaneForLayout(layoutMode, lastCompactPaneRef.current) : pane));
+      return;
+    }
+    if (compactChrome) {
+      setCompactPane((current) => {
+        if (current !== 'inspector') lastCompactPaneRef.current = current;
+        return compactPaneAfterCreatureSelect(current);
+      });
+    }
   };
 
   const handleToggleFollow = () => {
@@ -135,6 +156,19 @@ function App() {
 
   const openLearn = (topic: TopicKey) => setLearnTopic(topic);
 
+  useEffect(() => {
+    setCompactPane((pane) => compactPaneForLayout(layoutMode, pane === 'inspector' && selectedUid === null ? lastCompactPaneRef.current : pane));
+  }, [layoutMode, selectedUid]);
+
+  const setPane = (pane: CompactPane) => {
+    if (pane !== 'inspector') lastCompactPaneRef.current = pane;
+    if (pane !== 'inspector' && selectedUid !== null) {
+      setSelectedUid(null);
+      setFollowUid(null);
+    }
+    setCompactPane(pane);
+  };
+
   const loadSnapshot = async (snapshot: RunSnapshot): Promise<RunNotice> => {
     const requested = snapshot.params.computeBackend;
     let restored: Awaited<ReturnType<SimulationEngine['restoreRunSnapshot']>>;
@@ -158,7 +192,9 @@ function App() {
       await handleBackendChange('cpu');
     }
     setResetToken((token) => token + 1);
-    clearSelection();
+    setSelectedUid(null);
+    setFollowUid(null);
+    setCompactPane((pane) => (pane === 'inspector' ? compactPaneForLayout(layoutMode, lastCompactPaneRef.current) : pane));
     const notice: RunNotice =
       requested === 'gpu' && gpuStatus !== 'available'
         ? { tone: 'warn', key: 'run.gpuFallback' }
@@ -224,21 +260,154 @@ function App() {
     return { snapshot, context };
   };
 
+  const journal = (
+    <ObservationJournal
+      onCapture={handleCaptureForJournal}
+      onApplySettings={handleApplyStructural}
+      onRestoreRun={loadSnapshot}
+      defaultOpen={compactChrome}
+    />
+  );
+
+  const experiments = (
+    <ExperimentCards onOpenLearn={openLearn} onApplyLive={handleLiveChange} onApplyRestart={handleApplyStructural} defaultOpen={compactChrome} />
+  );
+
+  const controlPanel = (
+    <ControlPanel
+      params={params}
+      onLiveChange={handleLiveChange}
+      onApplyStructural={handleApplyStructural}
+      onFetchTrueRandomSeed={handleFetchTrueRandomSeed}
+      gpuStatus={gpuStatus}
+      onBackendChange={handleBackendChange}
+      running={running}
+      onPlayPause={() => setRunning((r) => !r)}
+      onStep={() => {
+        void engine.stepOnce();
+      }}
+      onResetRun={handleResetRun}
+      showPheromones={showPheromones}
+      onTogglePheromones={setShowPheromones}
+      showSurvivorPreview={showSurvivorPreview}
+      onToggleSurvivorPreview={setShowSurvivorPreview}
+      onExportConfig={handleExportConfig}
+      onExportStats={handleExportStats}
+      onExportSnapshot={handleExportSnapshot}
+      isRecording={isRecording}
+      onToggleRecording={handleToggleRecording}
+      onOpenLearn={openLearn}
+      leading={compactChrome ? undefined : journal}
+      showTransport={!compactChrome}
+      showExperiments={!compactChrome}
+      onSaveRunFile={() => void handleSaveRunFile()}
+      onLoadRunFile={(file) => void handleLoadRunFile(file)}
+      onSaveSlot={(slot) => void handleSaveSlot(slot)}
+      onLoadSlot={(slot) => void handleLoadSlot(slot)}
+      slots={slots}
+      runNotice={runNotice}
+    />
+  );
+
+  const inspector =
+    selectedUid !== null ? (
+      <CreatureInspector
+        key={selectedUid}
+        engine={engine}
+        uid={selectedUid}
+        isFollowing={followUid === selectedUid}
+        onToggleFollow={handleToggleFollow}
+        onClose={() => clearSelection()}
+        onSelectUid={handleSelectCreature}
+        onOpenLearn={openLearn}
+      />
+    ) : null;
+
+  const canvas = (
+    <main className="canvas-area">
+      <WorldCanvas
+        ref={canvasHandleRef}
+        engine={engine}
+        running={running}
+        stepsPerFrame={params.stepsPerFrame}
+        showPheromones={showPheromones}
+        onStats={setStats}
+        onRunComplete={handleRunComplete}
+        resetToken={resetToken}
+        selectedUid={selectedUid}
+        followUid={followUid}
+        onSelectCreature={handleSelectCreature}
+        onFollowLost={handleFollowLost}
+        showSurvivorPreview={showSurvivorPreview}
+        theme={resolvedTheme}
+      />
+      {stats?.isFinished && (
+        <div className="run-complete-banner">
+          <span>{t('app.runComplete', { gen: stats.generation })}</span>
+          <button onClick={() => handleLiveChange({ maxGenerations: params.maxGenerations + 50 })}>{t('app.run50More')}</button>
+          <button className="secondary" onClick={() => handleLiveChange({ maxGenerations: 0 })}>
+            {t('app.removeLimit')}
+          </button>
+        </div>
+      )}
+      {hints.visible && <EventHint hint={hints.visible} onOpenTopic={openLearn} onDismiss={hints.dismiss} onMute={() => hints.setMuted(true)} />}
+      {!compactChrome && (
+        <div className="canvas-corner-actions">
+          <button
+            type="button"
+            className={hints.muted ? 'secondary' : 'active'}
+            aria-pressed={!hints.muted}
+            title={t(hints.muted ? 'hint.unmute' : 'hint.mute')}
+            onClick={() => hints.setMuted(!hints.muted)}
+          >
+            {t(hints.muted ? 'hint.toggleOff' : 'hint.toggleOn')}
+          </button>
+          <button type="button" className="learn-button" onClick={() => setLearnTopic(null)}>
+            {t('learn.button')}
+          </button>
+        </div>
+      )}
+    </main>
+  );
+
+  const compactPaneBody = (() => {
+    switch (activePane) {
+      case 'world':
+        return null;
+      case 'controls':
+        return controlPanel;
+      case 'stats':
+        return inspector ?? <StatsPanel stats={stats} onOpenLearn={openLearn} />;
+      case 'journal':
+        return <div className="panel compact-pane-panel">{journal}</div>;
+      case 'experiments':
+        return <div className="panel compact-pane-panel">{experiments}</div>;
+      case 'inspector':
+        return inspector ?? <StatsPanel stats={stats} onOpenLearn={openLearn} />;
+      default: {
+        const unexpected: never = activePane;
+        return unexpected;
+      }
+    }
+  })();
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell layout-${layoutMode}`} data-layout={layoutMode} data-pane={compactChrome ? activePane : 'desktop'}>
       <header className="app-header">
         <div className="app-header-text">
           <h1>{t('app.title')}</h1>
           <p>{t('app.tagline')}</p>
         </div>
         <div className="app-header-controls">
-          <select aria-label={t('header.language')} value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
-            {Object.entries(LANGUAGES).map(([code, label]) => (
-              <option key={code} value={code}>
-                {label}
-              </option>
-            ))}
-          </select>
+          {!compactChrome && (
+            <select aria-label={t('header.language')} value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+              {Object.entries(LANGUAGES).map(([code, label]) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          )}
           <div className="theme-toggle-group">
             {(['light', 'dark', 'system'] as ThemeMode[]).map((m) => (
               <button key={m} className={themeMode === m ? 'active' : ''} onClick={() => setThemeMode(m)} title={t(`header.theme${m[0].toUpperCase()}${m.slice(1)}`)}>
@@ -248,97 +417,51 @@ function App() {
           </div>
         </div>
       </header>
-      <div className="app-body">
-        <ControlPanel
-          params={params}
-          onLiveChange={handleLiveChange}
-          onApplyStructural={handleApplyStructural}
-          onFetchTrueRandomSeed={handleFetchTrueRandomSeed}
-          gpuStatus={gpuStatus}
-          onBackendChange={handleBackendChange}
+      {compactChrome && (
+        <TransportBar
           running={running}
+          stepsPerFrame={params.stepsPerFrame}
+          hintsMuted={hints.muted}
           onPlayPause={() => setRunning((r) => !r)}
           onStep={() => {
             void engine.stepOnce();
           }}
           onResetRun={handleResetRun}
-          showPheromones={showPheromones}
-          onTogglePheromones={setShowPheromones}
-          showSurvivorPreview={showSurvivorPreview}
-          onToggleSurvivorPreview={setShowSurvivorPreview}
-          onExportConfig={handleExportConfig}
-          onExportStats={handleExportStats}
-          onExportSnapshot={handleExportSnapshot}
-          isRecording={isRecording}
-          onToggleRecording={handleToggleRecording}
-          onOpenLearn={openLearn}
-          leading={<ObservationJournal onCapture={handleCaptureForJournal} onApplySettings={handleApplyStructural} onRestoreRun={loadSnapshot} />}
-          onSaveRunFile={() => void handleSaveRunFile()}
-          onLoadRunFile={(file) => void handleLoadRunFile(file)}
-          onSaveSlot={(slot) => void handleSaveSlot(slot)}
-          onLoadSlot={(slot) => void handleLoadSlot(slot)}
-          slots={slots}
-          runNotice={runNotice}
+          onSpeedChange={(stepsPerFrame) => handleLiveChange({ stepsPerFrame })}
+          onToggleHints={() => hints.setMuted(!hints.muted)}
+          onOpenLearn={() => setLearnTopic(null)}
         />
-        <main className="canvas-area">
-          <WorldCanvas
-            ref={canvasHandleRef}
-            engine={engine}
-            running={running}
-            stepsPerFrame={params.stepsPerFrame}
-            showPheromones={showPheromones}
-            onStats={setStats}
-            onRunComplete={handleRunComplete}
-            resetToken={resetToken}
-            selectedUid={selectedUid}
-            followUid={followUid}
-            onSelectCreature={handleSelectCreature}
-            onFollowLost={handleFollowLost}
-            showSurvivorPreview={showSurvivorPreview}
-            theme={resolvedTheme}
-          />
-          {stats?.isFinished && (
-            <div className="run-complete-banner">
-              <span>{t('app.runComplete', { gen: stats.generation })}</span>
-              <button onClick={() => handleLiveChange({ maxGenerations: params.maxGenerations + 50 })}>{t('app.run50More')}</button>
-              <button className="secondary" onClick={() => handleLiveChange({ maxGenerations: 0 })}>
-                {t('app.removeLimit')}
-              </button>
-            </div>
+      )}
+      {layoutMode === 'desktop' ? (
+        <div className="app-body">
+          {controlPanel}
+          {canvas}
+          {inspector ?? <StatsPanel stats={stats} onOpenLearn={openLearn} />}
+        </div>
+      ) : layoutMode === 'foldable' ? (
+        <div className="app-body">
+          {canvas}
+          <aside className="side-pane">
+            <CompactPaneTabs mode={layoutMode} pane={activePane} onChange={setPane} />
+            <div className="side-pane-body">{compactPaneBody}</div>
+          </aside>
+        </div>
+      ) : (
+        <div className="app-body">
+          {canvas}
+          {activePane !== 'world' && (
+            <section className="bottom-sheet" aria-label={t('layout.panes')}>
+              <div className="bottom-sheet-bar">
+                <button type="button" className="secondary" onClick={() => setPane('world')}>
+                  {t('layout.closePane')}
+                </button>
+              </div>
+              <div className="bottom-sheet-body">{compactPaneBody}</div>
+            </section>
           )}
-          {hints.visible && (
-            <EventHint hint={hints.visible} onOpenTopic={openLearn} onDismiss={hints.dismiss} onMute={() => hints.setMuted(true)} />
-          )}
-          <div className="canvas-corner-actions">
-            <button
-              type="button"
-              className={hints.muted ? 'secondary' : 'active'}
-              aria-pressed={!hints.muted}
-              title={t(hints.muted ? 'hint.unmute' : 'hint.mute')}
-              onClick={() => hints.setMuted(!hints.muted)}
-            >
-              {t(hints.muted ? 'hint.toggleOff' : 'hint.toggleOn')}
-            </button>
-            <button type="button" className="learn-button" onClick={() => setLearnTopic(null)}>
-              {t('learn.button')}
-            </button>
-          </div>
-        </main>
-        {selectedUid !== null ? (
-          <CreatureInspector
-            key={selectedUid}
-            engine={engine}
-            uid={selectedUid}
-            isFollowing={followUid === selectedUid}
-            onToggleFollow={handleToggleFollow}
-            onClose={() => clearSelection()}
-            onSelectUid={setSelectedUid}
-            onOpenLearn={openLearn}
-          />
-        ) : (
-          <StatsPanel stats={stats} onOpenLearn={openLearn} />
-        )}
-      </div>
+          <CompactPaneTabs mode={layoutMode} pane={activePane} onChange={setPane} />
+        </div>
+      )}
       {learnTopic !== undefined && (
         <LearnPanel key={learnTopic ?? 'overview'} initialTopic={learnTopic} onClose={() => setLearnTopic(undefined)} />
       )}
