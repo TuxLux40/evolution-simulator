@@ -21,6 +21,16 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'header.themeSystem': 'System',
     'header.language': 'Language',
 
+    'layout.transport': 'Simulation controls',
+    'layout.speed': 'Speed',
+    'layout.panes': 'Panels',
+    'layout.pane.world': 'World',
+    'layout.pane.controls': 'Controls',
+    'layout.pane.stats': 'Stats',
+    'layout.pane.journal': 'Journal',
+    'layout.pane.experiments': 'What if…?',
+    'layout.closePane': 'Close panel',
+
     'controls.title': 'Controls',
     'controls.pause': 'Pause',
     'controls.play': 'Play',
@@ -522,6 +532,16 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'header.themeDark': 'Dunkel',
     'header.themeSystem': 'System',
     'header.language': 'Sprache',
+
+    'layout.transport': 'Simulationssteuerung',
+    'layout.speed': 'Tempo',
+    'layout.panes': 'Bereiche',
+    'layout.pane.world': 'Welt',
+    'layout.pane.controls': 'Regler',
+    'layout.pane.stats': 'Werte',
+    'layout.pane.journal': 'Journal',
+    'layout.pane.experiments': 'Was wäre…?',
+    'layout.closePane': 'Bereich schließen',
 
     'controls.title': 'Steuerung',
     'controls.pause': 'Pause',

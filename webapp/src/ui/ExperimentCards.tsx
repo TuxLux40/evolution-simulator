@@ -15,6 +15,7 @@ interface ExperimentCardsProps {
   onOpenLearn: (topic: TopicKey) => void;
   onApplyLive: (patch: Partial<SimParams>) => void;
   onApplyRestart: (patch: Partial<SimParams>) => void;
+  defaultOpen?: boolean;
 }
 
 function setupVars(id: ExperimentId, setup: Partial<SimParams>): Record<string, number> | undefined {
@@ -137,11 +138,11 @@ function ExperimentCard({
 }
 
 /** Collapsed by default. Opening or ignoring a card never blocks another one. */
-export function ExperimentCards({ onOpenLearn, onApplyLive, onApplyRestart }: ExperimentCardsProps) {
+export function ExperimentCards({ onOpenLearn, onApplyLive, onApplyRestart, defaultOpen = false }: ExperimentCardsProps) {
   const { t } = useI18n();
 
   return (
-    <details className="experiment-drawer">
+    <details className="experiment-drawer" {...(defaultOpen ? { open: true } : {})}>
       <summary>{t('experiments.title')}</summary>
       <div className="experiment-drawer-body">
         <p className="experiment-intro">{t('experiments.intro')}</p>

@@ -1,7 +1,11 @@
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
 .app-header {
@@ -66,16 +70,261 @@
   min-height: 0;
 }
 
-@media (max-width: 900px) {
-  .app-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    overflow-y: auto;
+.layout-foldable .app-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  overflow: hidden;
+}
+
+.layout-phone .app-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-phone .canvas-area,
+.layout-foldable .canvas-area {
+  flex: 1 1 auto;
+  min-height: 180px;
+}
+
+.transport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  flex: 0 0 auto;
+}
+
+.transport-bar button,
+.transport-bar select,
+.pane-tabs button,
+.bottom-sheet-bar button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.transport-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  flex: 1 1 160px;
+  min-width: 140px;
+}
+
+.transport-speed input[type='range'] {
+  flex: 1 1 auto;
+  min-width: 72px;
+}
+
+.transport-speed-value {
+  white-space: nowrap;
+}
+
+.pane-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  overflow-x: auto;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pane-tabs button {
+  flex: 1 1 0;
+  padding: 8px 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.pane-tabs-phone {
+  border-top: 1px solid var(--color-border);
+  border-bottom: none;
+  background: var(--color-bg-elevated);
+}
+
+.side-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.side-pane-body,
+.bottom-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.side-pane .panel,
+.bottom-sheet .panel {
+  border: none;
+  height: 100%;
+}
+
+.compact-pane-panel {
+  overflow: visible;
+}
+
+.bottom-sheet {
+  flex: 0 1 46%;
+  min-height: 160px;
+  max-height: 52%;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+
+.bottom-sheet-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 8px 0;
+}
+
+.layout-phone .app-header,
+.layout-foldable .app-header {
+  padding: 8px 12px;
+}
+
+.layout-phone .app-header-text p,
+.layout-foldable .app-header-text p {
+  display: none;
+}
+
+.layout-phone .app-header-text h1,
+.layout-foldable .app-header-text h1 {
+  font-size: 16px;
+}
+
+.layout-phone .theme-toggle-group button,
+.layout-foldable .theme-toggle-group button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.layout-phone .event-hint,
+.layout-foldable .event-hint {
+  left: 8px;
+  right: 8px;
+  width: auto;
+  bottom: 8px;
+}
+
+.layout-phone .learn-modal-backdrop,
+.layout-foldable .learn-modal-backdrop {
+  padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px))
+    max(8px, env(safe-area-inset-left, 0px));
+  align-items: stretch;
+}
+
+.layout-phone .learn-modal,
+.layout-foldable .learn-modal {
+  max-width: none;
+  max-height: none;
+  height: 100%;
+  width: 100%;
+}
+
+.layout-phone .learn-modal {
+  border-radius: 0;
+  flex-direction: column;
+}
+
+.layout-phone .learn-modal-nav {
+  flex: 0 0 auto;
+  display: flex;
+  overflow-x: auto;
+  border-right: none;
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px 56px 8px 8px;
+  gap: 4px;
+}
+
+.layout-phone .learn-modal-nav button {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 44px;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+.layout-phone .learn-modal-close,
+.layout-foldable .learn-modal-close {
+  min-height: 44px;
+  min-width: 44px;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  background: var(--color-bg-elevated);
+}
+
+.layout-foldable .learn-modal-content,
+.layout-phone .learn-modal-content {
+  min-width: 0;
+}
+
+.layout-phone .run-complete-banner,
+.layout-foldable .run-complete-banner {
+  left: 8px;
+  right: 8px;
+  transform: none;
+  flex-wrap: wrap;
+  width: auto;
+}
+
+@media (max-height: 520px) {
+  .layout-foldable .app-header-text h1 {
+    font-size: 15px;
+  }
+
+  .layout-foldable .transport-bar {
+    padding: 6px 10px;
+  }
+
+  .layout-foldable .canvas-area {
+    min-height: 140px;
+  }
+
+  .layout-foldable .learn-modal {
+    flex-direction: column;
+  }
+
+  .layout-foldable .learn-modal-nav {
+    flex: 0 0 auto;
+    display: flex;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+@media (horizontal-viewport-segments: 2) {
+  .layout-foldable .app-body {
+    grid-template-columns: env(viewport-segment-width 0 0, minmax(0, 1.35fr)) env(viewport-segment-width 1 0, minmax(280px, 0.9fr));
+  }
+}
+
+@media (vertical-viewport-segments: 2) {
+  .layout-phone .app-body,
+  .layout-foldable .app-body {
+    grid-template-rows: env(viewport-segment-height 0 0, minmax(0, 1fr)) env(viewport-segment-height 1 0, minmax(160px, 0.8fr));
   }
 }
 
 .panel {
   padding: 14px 16px;
+  overflow-x: hidden;
   overflow-y: auto;
   min-height: 0;
 }
@@ -109,12 +358,15 @@
   min-height: 0;
   display: flex;
   position: relative;
+  overflow: hidden;
 }
 
 .world-canvas-container {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+  width: 100%;
+  height: 100%;
   position: relative;
 }
 
@@ -276,6 +528,8 @@ button.secondary {
 
 .history-chart {
   display: block;
+  max-width: 100%;
+  height: auto;
   background: var(--color-bg-elevated-2);
   border-radius: 6px;
 }
@@ -338,6 +592,11 @@ button.secondary {
 }
 
 .brain-diagram {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  overflow: hidden;
   background: var(--color-bg-elevated-2);
   border-radius: 6px;
   margin-top: 6px;

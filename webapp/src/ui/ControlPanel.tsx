@@ -38,6 +38,8 @@ interface ControlPanelProps {
   onToggleRecording: () => void;
   onOpenLearn: (topic: TopicKey) => void;
   leading?: ReactNode;
+  showTransport?: boolean;
+  showExperiments?: boolean;
   onSaveRunFile: () => void;
   onLoadRunFile: (file: File) => void;
   onSaveSlot: (slot: number) => void;
@@ -121,6 +123,8 @@ export function ControlPanel(props: ControlPanelProps) {
     onToggleRecording,
     onOpenLearn,
     leading,
+    showTransport = true,
+    showExperiments = true,
     onSaveRunFile,
     onLoadRunFile,
     onSaveSlot,
@@ -187,17 +191,19 @@ export function ControlPanel(props: ControlPanelProps) {
       <h2>{t('controls.title')}</h2>
       {leading}
 
-      <div className="button-row">
-        <button onClick={onPlayPause}>{running ? t('controls.pause') : t('controls.play')}</button>
-        <button onClick={onStep} disabled={running}>
-          {t('controls.step')}
-        </button>
-        <button onClick={onResetRun} className="secondary">
-          {t('controls.restartRun')}
-        </button>
-      </div>
+      {showTransport && (
+        <div className="button-row">
+          <button onClick={onPlayPause}>{running ? t('controls.pause') : t('controls.play')}</button>
+          <button onClick={onStep} disabled={running}>
+            {t('controls.step')}
+          </button>
+          <button onClick={onResetRun} className="secondary">
+            {t('controls.restartRun')}
+          </button>
+        </div>
+      )}
 
-      <ExperimentCards onOpenLearn={onOpenLearn} onApplyLive={onLiveChange} onApplyRestart={onApplyStructural} />
+      {showExperiments && <ExperimentCards onOpenLearn={onOpenLearn} onApplyLive={onLiveChange} onApplyRestart={onApplyStructural} />}
 
       <SliderField label={t('controls.simSpeed')} value={params.stepsPerFrame} min={1} max={20} step={1} formatValue={() => speedLabel} onChange={(v) => onLiveChange({ stepsPerFrame: v })} />
 
